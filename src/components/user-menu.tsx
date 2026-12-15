@@ -5,6 +5,7 @@ import { logout } from "@/lib/auth/actions";
 import { setTheme } from "@/lib/theme-actions";
 import type { Theme } from "@/lib/theme";
 import { Button } from "@/components/ui/button";
+import { PasswordChangeForm } from "@/components/password-change-form";
 
 type UserMenuProps = {
   name: string;
@@ -26,6 +27,7 @@ function initialsOf(name: string): string {
 export function UserMenu({ name, role, email, theme }: UserMenuProps) {
   const panelId = useId();
   const [open, setOpen] = useState(false);
+  const [changingPassword, setChangingPassword] = useState(false);
   const [pending, startTransition] = useTransition();
   const dark = theme === "dark";
 
@@ -62,6 +64,17 @@ export function UserMenu({ name, role, email, theme }: UserMenuProps) {
                 }`}
               />
             </button>
+          </div>
+          <div className="flex flex-col gap-3 border-t border-border pt-3">
+            <Button
+              variant="secondary"
+              size="sm"
+              aria-expanded={changingPassword}
+              onClick={() => setChangingPassword((value) => !value)}
+            >
+              Mot de passe
+            </Button>
+            {changingPassword ? <PasswordChangeForm /> : null}
           </div>
         </div>
       ) : null}

@@ -1,4 +1,4 @@
-export type NavIconName = "stats" | "missions" | "voices" | "languages" | "export" | "home";
+export type NavIconName = "stats" | "missions" | "voices" | "languages" | "export" | "home" | "contributors" | "accounts" | "roles" | "journal";
 
 // Same grid (24), same stroke, currentColor: they follow the text color.
 const paths: Record<NavIconName, string[]> = {
@@ -8,6 +8,10 @@ const paths: Record<NavIconName, string[]> = {
   languages: ["M4 5h9", "M8.5 3v2", "M6 5c0 4 3 7 6 8", "M11 5c0 4-3 7-6 8", "M13 21l4-10 4 10", "M14.5 17.5h5"],
   export: ["M12 3v12", "M7 10l5 5 5-5", "M4 20h16"],
   home: ["M4 11l8-7 8 7", "M6 10v10h12V10"],
+  contributors: ["M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z", "M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6", "M16 5.5a3 3 0 0 1 0 5.5", "M18 14.3c2 .8 3 2.7 3 5.7"],
+  accounts: ["M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", "M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"],
+  roles: ["M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z", "M9 12l2 2 4-4"],
+  journal: ["M6 3h12v18H6z", "M9 8h6", "M9 12h6", "M9 16h4"],
 };
 
 /** Decorative line icon, sized by the icon token and aligned with the label. */

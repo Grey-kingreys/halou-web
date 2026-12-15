@@ -5,13 +5,17 @@ import { LogoutButton } from "@/components/logout-button";
 import { buttonClasses } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Notice } from "@/components/ui/notice";
+import { PermissionGate } from "@/components/admin/permission-gate";
 import { PageHeader } from "@/components/ui/page-header";
 import { RetryButton } from "@/components/ui/retry-button";
 import { failureMessages } from "@/lib/api/failures";
-import { loadAdminLanguage, loadLanguageRights } from "@/lib/languages/data";
+import { loadAdminLanguage, loadLanguageRights, loadVoiceGuides } from "@/lib/languages/data";
 import { ActivationControls } from "../_components/activation-controls";
 import { LanguageStatusBadge } from "../_components/language-status-badge";
 import { NameAudioForm } from "../_components/name-audio-form";
+import { VoiceGuides } from "../_components/voice-guides";
+import { ConfirmAction } from "@/components/ui/confirm-action";
+import { deleteNameAudio } from "../actions";
 
 export const metadata: Metadata = {
   title: "Fiche d’une langue",
@@ -30,10 +34,11 @@ function BackToLanguages() {
 
 async function LanguageSheet({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const { code } = await params;
-  const [{ created, audio }, result, rights] = await Promise.all([
+  const [{ created, audio }, result, rights, guides] = await Promise.all([
     searchParams,
     loadAdminLanguage(code),
     loadLanguageRights(),
+    loadVoiceGuides(code),
   ]);
 
   if (!result.ok) {
@@ -95,6 +100,20 @@ async function LanguageSheet({ params, searchParams }: { params: Params; searchP
           ) : hasAudio ? null : (
             <p className="max-w-prose text-muted">Votre rôle permet de consulter les langues, pas d’ajouter cet audio.</p>
           )}
+          {rights.canManage && hasAudio && !language.isActive ? (
+            <ConfirmAction
+              action={deleteNameAudio}
+              hidden={{ code: language.code }}
+              label="Supprimer l’audio du nom"
+              title="Supprimer l’audio du nom ?"
+              confirmLabel="Oui, supprimer"
+              pendingLabel="Suppression…"
+              cancelLabel="Non, le garder"
+              size="sm"
+            >
+              La langue ne pourra pas être activée tant que vous n’aurez pas envoyé un nouvel audio.
+            </ConfirmAction>
+          ) : null}
         </Card>
 
         <Card className="flex flex-col gap-4">
@@ -124,6 +143,30 @@ async function LanguageSheet({ params, searchParams }: { params: Params; searchP
             </p>
           )}
         </Card>
+
+        <Card className="flex flex-col gap-4">
+          <h2 className="text-heading font-bold text-text">Guides vocaux</h2>
+          <p className="max-w-prose text-muted">
+            Les phrases que l’application dit à voix haute dans cette langue, pour guider les personnes qui ne lisent
+            pas. Chacune se dit dans la langue, par un locuteur natif.
+          </p>
+          {guides.ok ? (
+            <VoiceGuides
+              code={language.code}
+              canManage={rights.canManage}
+              items={guides.expected.map(({ key, says }) => ({
+                key,
+                says,
+                audioUrl: guides.recorded.get(key)?.audioUrl ?? null,
+                transcript: guides.recorded.get(key)?.transcript ?? null,
+              }))}
+            />
+          ) : (
+            <Notice tone="danger" title="Impossible d’afficher les guides vocaux" action={<RetryButton />}>
+              {failureMessages[guides.failure]}
+            </Notice>
+          )}
+        </Card>
       </div>
     </>
   );
@@ -133,7 +176,7 @@ export default function LanguagePage({ params, searchParams }: { params: Params;
   return (
     <main className="flex flex-col gap-8 p-page">
       <Suspense fallback={<p role="status" className="text-muted">Chargement de la langue…</p>}>
-        <LanguageSheet params={params} searchParams={searchParams} />
+        <PermissionGate permission="dashboard:read" what="cette langue"><LanguageSheet params={params} searchParams={searchParams} /></PermissionGate>
       </Suspense>
     </main>
   );

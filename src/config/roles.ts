@@ -2,8 +2,8 @@
  * Which space each back-office role of the API opens after login. This is
  * the only place where the API roles are mapped to the web spaces.
  *
- * For now every role opens the admin space; the collaborator page stays a
- * mockup. A role missing from this table (a custom role created in the
+ * Every role opens the admin space, whose menu shows only what the role may
+ * use; /collaborator just redirects there. A role missing from this table (a custom role created in the
  * back-office) also opens the admin space.
  */
 

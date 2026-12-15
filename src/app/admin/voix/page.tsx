@@ -6,6 +6,7 @@ import { Button, buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SelectField } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
+import { PermissionGate } from "@/components/admin/permission-gate";
 import { PageHeader } from "@/components/ui/page-header";
 import { RetryButton } from "@/components/ui/retry-button";
 import { failureMessages } from "@/lib/api/failures";
@@ -261,7 +262,7 @@ export default function VoicesPage({ searchParams }: { searchParams: SearchParam
         description="Les voix reçues des contributeurs : écoutez-les, voyez ce que les autres en ont pensé, et validez ou rejetez celles qui le demandent."
       />
       <Suspense fallback={<p role="status" className="text-muted">Chargement des voix…</p>}>
-        <VoiceList searchParams={searchParams} />
+        <PermissionGate permission="recordings:read" what="les voix"><VoiceList searchParams={searchParams} /></PermissionGate>
       </Suspense>
     </main>
   );

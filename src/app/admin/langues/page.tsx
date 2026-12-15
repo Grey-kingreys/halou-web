@@ -5,6 +5,7 @@ import { LogoutButton } from "@/components/logout-button";
 import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Notice } from "@/components/ui/notice";
+import { PermissionGate } from "@/components/admin/permission-gate";
 import { PageHeader } from "@/components/ui/page-header";
 import { RetryButton } from "@/components/ui/retry-button";
 import { failureMessages } from "@/lib/api/failures";
@@ -133,7 +134,7 @@ export default function LanguagesPage() {
         }
       />
       <Suspense fallback={<p role="status" className="text-muted">Chargement des langues…</p>}>
-        <LanguageList />
+        <PermissionGate permission="dashboard:read" what="les langues"><LanguageList /></PermissionGate>
       </Suspense>
     </main>
   );

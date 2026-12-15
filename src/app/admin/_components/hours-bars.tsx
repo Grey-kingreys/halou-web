@@ -1,11 +1,12 @@
 export type BarRow = { key: string; label: string; value: number; text: string };
 
 /**
- * Horizontal bars, longest first. Every bar has its value written next to
+ * Horizontal bars, longest first (or in the given order). Every bar has its value written next to
  * the label, so the length is never the only way to read the number.
  */
-export function HoursBars({ rows }: { rows: BarRow[] }) {
-  const sorted = [...rows].sort((a, b) => b.value - a.value);
+export function HoursBars({ rows, ordered = false }: { rows: BarRow[]; ordered?: boolean }) {
+  // Rows with a natural order (age ranges) keep it; the others go longest first.
+  const sorted = ordered ? rows : [...rows].sort((a, b) => b.value - a.value);
   const max = Math.max(...sorted.map((row) => row.value), 0);
   return (
     <ul className="flex flex-col gap-4">

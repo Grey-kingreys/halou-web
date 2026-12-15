@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { buttonClasses } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
+import { PermissionGate } from "@/components/admin/permission-gate";
 import { PageHeader } from "@/components/ui/page-header";
 import { loadLanguageRights } from "@/lib/languages/data";
 import { NewLanguageForm } from "../_components/new-language-form";
@@ -40,7 +41,7 @@ export default function NewLanguagePage() {
         description="Indiquez le nom de la langue et l’audio de son nom. La langue est créée en brouillon, puis vous l’activez quand tout est prêt."
       />
       <Suspense fallback={<p role="status" className="text-muted">Chargement du formulaire…</p>}>
-        <NewLanguage />
+        <PermissionGate permission="languages:manage" what="l’ajout d’une langue"><NewLanguage /></PermissionGate>
       </Suspense>
     </main>
   );

@@ -2,8 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { runAdminWrite } from "@/lib/admin/write";
 import { callApi } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
+import { AUDIO_FORMATS_LABEL } from "@/config/media";
 import { fileProblem, hasFile } from "@/lib/missions/files";
 import { failure, success, type ActionState } from "@/lib/missions/state";
 import { runWrite } from "@/lib/missions/write";
@@ -144,4 +146,73 @@ export async function changeActivation(
       ? "La langue est active. Les contributeurs la voient sur leur téléphone."
       : "La langue est désactivée. Les contributeurs ne la voient plus.",
   );
+}
+
+/** Sends or replaces one voice guide (the sentence the app says aloud) of a language. */
+export async function replaceVoiceGuide(
+  _previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const code = String(formData.get("code") ?? "");
+  const key = String(formData.get("key") ?? "");
+  const transcript = String(formData.get("transcript") ?? "").trim();
+  const audio = formData.get("audio");
+  if (!hasFile(audio)) return failure("Choisissez d’abord un fichier son ou enregistrez-vous.");
+  const problem = fileProblem(audio, "audio");
+  if (problem) return failure(problem);
+  if (transcript.length > 1000) return failure("Le texte est trop long (1 000 caractères au maximum).");
+
+  const form = new FormData();
+  form.append("file", audio, audio.name || "fichier");
+  if (transcript) form.append("transcript", transcript);
+  const sent = await runAdminWrite(
+    (api) =>
+      api.PUT("/api/v1/admin/languages/{code}/voice-guides/{key}", {
+        params: { path: { code, key } },
+        body: { file: "" },
+        bodySerializer: () => form,
+      }),
+    { ...MESSAGES, 422: "Ce fichier n’est pas un son accepté. Choisissez un fichier " + AUDIO_FORMATS_LABEL + "." },
+  );
+  if (!sent.ok) return failure(sent.message);
+  refreshLanguages();
+  return success("Le guide vocal est enregistré.");
+}
+
+/** Removes one voice guide. The app falls back on its written text for this sentence. */
+export async function deleteVoiceGuide(
+  _previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const code = String(formData.get("code") ?? "");
+  const key = String(formData.get("key") ?? "");
+  const removed = await runAdminWrite(
+    (api) =>
+      api.DELETE("/api/v1/admin/languages/{code}/voice-guides/{key}", {
+        params: { path: { code, key } },
+      }),
+    MESSAGES,
+  );
+  if (!removed.ok) return failure(removed.message);
+  refreshLanguages();
+  return success("Le guide vocal est supprimé.");
+}
+
+/** Removes the audio of the name of a language (refused by the API while the language is open). */
+export async function deleteNameAudio(
+  _previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const code = String(formData.get("code") ?? "");
+  const removed = await runAdminWrite(
+    (api) =>
+      api.DELETE("/api/v1/admin/languages/{code}/name-audio", { params: { path: { code } } }),
+    {
+      ...MESSAGES,
+      422: "Cette langue est ouverte aux contributeurs : désactivez-la avant de retirer l’audio de son nom.",
+    },
+  );
+  if (!removed.ok) return failure(removed.message);
+  refreshLanguages();
+  return success("L’audio du nom est retiré. Envoyez-en un autre avant d’activer la langue.");
 }

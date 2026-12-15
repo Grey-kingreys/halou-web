@@ -38,3 +38,27 @@ export async function loadLanguageRights(): Promise<LanguageRights> {
   if (!result.ok) return { canManage: false };
   return { canManage: result.data.permissions.includes("languages:manage") };
 }
+
+export type VoiceGuide = components["schemas"]["VoiceGuideOut"];
+
+/** The voice guides a language expects (key and what each one says), with those already recorded. */
+export async function loadVoiceGuides(
+  code: string,
+): Promise<
+  | { ok: true; expected: { key: string; says: string }[]; recorded: Map<string, VoiceGuide> }
+  | { ok: false; failure: ApiFailure }
+> {
+  const [options, guides] = await Promise.all([
+    callApi((api) => api.GET("/api/v1/profile-options")),
+    callApi((api) =>
+      api.GET("/api/v1/admin/languages/{code}/voice-guides", { params: { path: { code } } }),
+    ),
+  ]);
+  if (!options.ok) return options;
+  if (!guides.ok) return guides;
+  return {
+    ok: true,
+    expected: Object.entries(options.data.voiceGuideKeys).map(([key, says]) => ({ key, says })),
+    recorded: new Map(guides.data.map((guide) => [guide.key, guide])),
+  };
+}

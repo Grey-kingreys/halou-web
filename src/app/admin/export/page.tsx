@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { LogoutButton } from "@/components/logout-button";
 import { Button, buttonClasses } from "@/components/ui/button";
+import { PermissionGate } from "@/components/admin/permission-gate";
 import { Card } from "@/components/ui/card";
 import { SelectField } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
@@ -27,7 +28,10 @@ async function DownloadProblem({
         tone="info"
         title="L’export arrive bientôt"
         action={
-          <Link href="/admin" className={buttonClasses({ variant: "secondary" })}>
+          <Link
+            href="/admin"
+            className={buttonClasses({ variant: "secondary" })}
+          >
             Revenir aux statistiques
           </Link>
         }
@@ -62,12 +66,19 @@ async function ExportForm() {
   const languageOptions = [
     { value: "", label: "Toutes les langues" },
     ...(languages.ok
-      ? languages.data.map((language) => ({ value: language.code, label: language.name }))
+      ? languages.data.map((language) => ({
+          value: language.code,
+          label: language.name,
+        }))
       : []),
   ];
   return (
     <Card>
-      <form action="/admin/export/download" method="get" className="flex flex-col gap-4">
+      <form
+        action="/admin/export/download"
+        method="get"
+        className="flex flex-col gap-4"
+      >
         <SelectField
           name="langue"
           label="Langue"
@@ -76,14 +87,18 @@ async function ExportForm() {
           defaultValue=""
         />
         <div>
-          <Button type="submit" size="lg">Télécharger l’export</Button>
+          <Button type="submit" size="lg">
+            Télécharger l’export
+          </Button>
         </div>
       </form>
     </Card>
   );
 }
 
-export default function ExportPage({ searchParams }: PageProps<"/admin/export">) {
+export default function ExportPage({
+  searchParams,
+}: PageProps<"/admin/export">) {
   return (
     <main className="flex flex-col gap-8 p-page">
       <PageHeader
@@ -93,25 +108,37 @@ export default function ExportPage({ searchParams }: PageProps<"/admin/export">)
       <Suspense fallback={null}>
         <DownloadProblem searchParams={searchParams} />
       </Suspense>
-      <div className="grid max-w-content gap-6 lg:grid-cols-2">
-        <Card className="flex flex-col gap-3">
-          <h2 className="text-heading font-bold">Ce que contient le fichier</h2>
-          <ul className="flex list-disc flex-col gap-2 pl-6 text-text">
-            <li>Un fichier CSV à enregistrer sur votre ordinateur.</li>
-            <li>
-              Les enregistrements validés uniquement, c’est-à-dire approuvés
-              par d’autres locuteurs de la même langue.
-            </li>
-            <li>
-              Une ligne par enregistrement : la langue, la phrase prononcée et
-              le profil de la personne qui parle, sans son nom.
-            </li>
-          </ul>
-        </Card>
-        <Suspense fallback={<p role="status" className="text-muted">Chargement des langues…</p>}>
-          <ExportForm />
-        </Suspense>
-      </div>
+      <Suspense fallback={null}>
+        <PermissionGate permission="dataset:export" what="l’export">
+          <div className="grid max-w-content gap-6 lg:grid-cols-2">
+            <Card className="flex flex-col gap-3">
+              <h2 className="text-heading font-bold">
+                Ce que contient le fichier
+              </h2>
+              <ul className="flex list-disc flex-col gap-2 pl-6 text-text">
+                <li>Un fichier CSV à enregistrer sur votre ordinateur.</li>
+                <li>
+                  Les enregistrements validés uniquement, c’est-à-dire approuvés
+                  par d’autres locuteurs de la même langue.
+                </li>
+                <li>
+                  Une ligne par enregistrement : la langue, la phrase prononcée
+                  et le profil de la personne qui parle, sans son nom.
+                </li>
+              </ul>
+            </Card>
+            <Suspense
+              fallback={
+                <p role="status" className="text-muted">
+                  Chargement des langues…
+                </p>
+              }
+            >
+              <ExportForm />
+            </Suspense>
+          </div>
+        </PermissionGate>
+      </Suspense>
     </main>
   );
 }

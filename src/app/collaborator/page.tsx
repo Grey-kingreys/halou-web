@@ -12,7 +12,7 @@ export default function CollaboratorPage() {
   return (
     <div className="flex flex-1 flex-col">
       <header className="flex items-center justify-between gap-4 border-b border-border p-4 md:px-8">
-        <p className="text-lg font-semibold text-primary">Halou</p>
+        <p className="text-lg font-semibold text-primary">Kumakaan</p>
         <LogoutButton />
       </header>
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 p-6 md:p-8">

@@ -27,7 +27,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 p-6">
       <div className="flex flex-col gap-2">
         <p className="text-sm font-semibold tracking-wide text-primary uppercase">
-          Halou
+          Kumakaan
         </p>
         <h1 className="text-2xl font-semibold">Connexion à la plateforme</h1>
         <p className="text-muted">

@@ -12,11 +12,11 @@ const atkinson = Atkinson_Hyperlegible_Next({
 
 export const metadata: Metadata = {
   title: {
-    default: "Halou",
-    template: "%s | Halou",
+    default: "Kumakaan",
+    template: "%s | Kumakaan",
   },
   description:
-    "Plateforme Halou : suivi de la collecte de voix en pular, soussou et malinké, gestion des missions et export des enregistrements validés.",
+    "Plateforme Kumakaan : suivi de la collecte de voix en pular, soussou et malinké, gestion des missions et export des enregistrements validés.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

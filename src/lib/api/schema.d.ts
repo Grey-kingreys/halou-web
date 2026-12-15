@@ -344,7 +344,7 @@ export interface components {
             timestamp: string;
         };
         LoginDto: {
-            /** @example admin@halou.local */
+            /** @example admin@kumakaan.local */
             email: string;
             /** @example dev-admin-password */
             password: string;
@@ -354,7 +354,7 @@ export interface components {
         AdminUserDto: {
             /** Format: uuid */
             id: string;
-            /** @example admin@halou.local */
+            /** @example admin@kumakaan.local */
             email: string;
             role: components["schemas"]["AdminRole"];
             /** @example Aissatou Bah */

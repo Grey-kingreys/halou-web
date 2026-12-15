@@ -8,56 +8,56 @@
  */
 
 :root {
-  --halou-background: #f6f3ec;
-  --halou-surface: #ffffff;
-  --halou-text: #1d1b16;
-  --halou-text-muted: #5e594f;
-  --halou-border: #e2ddd1;
-  --halou-border-control: #8c8577;
-  --halou-primary: #9c3d1a;
-  --halou-primary-hover: #7f3014;
-  --halou-on-primary: #ffffff;
-  --halou-danger: #b42318;
-  --halou-on-danger: #ffffff;
-  --halou-success: #1e6b43;
-  --halou-focus: #9c3d1a;
-  --halou-shadow-color: 29 27 22;
+  --kumakaan-background: #f6f3ec;
+  --kumakaan-surface: #ffffff;
+  --kumakaan-text: #1d1b16;
+  --kumakaan-text-muted: #5e594f;
+  --kumakaan-border: #e2ddd1;
+  --kumakaan-border-control: #8c8577;
+  --kumakaan-primary: #9c3d1a;
+  --kumakaan-primary-hover: #7f3014;
+  --kumakaan-on-primary: #ffffff;
+  --kumakaan-danger: #b42318;
+  --kumakaan-on-danger: #ffffff;
+  --kumakaan-success: #1e6b43;
+  --kumakaan-focus: #9c3d1a;
+  --kumakaan-shadow-color: 29 27 22;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --halou-background: #151411;
-    --halou-surface: #201e1a;
-    --halou-text: #eeeae1;
-    --halou-text-muted: #aba597;
-    --halou-border: #34312b;
-    --halou-border-control: #7a7466;
-    --halou-primary: #f0956c;
-    --halou-primary-hover: #f5ae8d;
-    --halou-on-primary: #1d1b16;
-    --halou-danger: #f7867a;
-    --halou-on-danger: #1d1b16;
-    --halou-success: #6ccb95;
-    --halou-focus: #f0956c;
-    --halou-shadow-color: 0 0 0;
+    --kumakaan-background: #151411;
+    --kumakaan-surface: #201e1a;
+    --kumakaan-text: #eeeae1;
+    --kumakaan-text-muted: #aba597;
+    --kumakaan-border: #34312b;
+    --kumakaan-border-control: #7a7466;
+    --kumakaan-primary: #f0956c;
+    --kumakaan-primary-hover: #f5ae8d;
+    --kumakaan-on-primary: #1d1b16;
+    --kumakaan-danger: #f7867a;
+    --kumakaan-on-danger: #1d1b16;
+    --kumakaan-success: #6ccb95;
+    --kumakaan-focus: #f0956c;
+    --kumakaan-shadow-color: 0 0 0;
   }
 }
 
 @theme inline {
   --color-*: initial;
-  --color-background: var(--halou-background);
-  --color-surface: var(--halou-surface);
-  --color-text: var(--halou-text);
-  --color-muted: var(--halou-text-muted);
-  --color-border: var(--halou-border);
-  --color-border-control: var(--halou-border-control);
-  --color-primary: var(--halou-primary);
-  --color-primary-hover: var(--halou-primary-hover);
-  --color-on-primary: var(--halou-on-primary);
-  --color-danger: var(--halou-danger);
-  --color-on-danger: var(--halou-on-danger);
-  --color-success: var(--halou-success);
-  --color-focus: var(--halou-focus);
+  --color-background: var(--kumakaan-background);
+  --color-surface: var(--kumakaan-surface);
+  --color-text: var(--kumakaan-text);
+  --color-muted: var(--kumakaan-text-muted);
+  --color-border: var(--kumakaan-border);
+  --color-border-control: var(--kumakaan-border-control);
+  --color-primary: var(--kumakaan-primary);
+  --color-primary-hover: var(--kumakaan-primary-hover);
+  --color-on-primary: var(--kumakaan-on-primary);
+  --color-danger: var(--kumakaan-danger);
+  --color-on-danger: var(--kumakaan-on-danger);
+  --color-success: var(--kumakaan-success);
+  --color-focus: var(--kumakaan-focus);
 
   /* One radius per component role. */
   --radius-*: initial;
@@ -66,8 +66,8 @@
 
   /* Shadow scale: none (shadow-none), sm, md. */
   --shadow-*: initial;
-  --shadow-sm: 0 1px 2px 0 rgb(var(--halou-shadow-color) / 0.08);
-  --shadow-md: 0 4px 12px -2px rgb(var(--halou-shadow-color) / 0.12);
+  --shadow-sm: 0 1px 2px 0 rgb(var(--kumakaan-shadow-color) / 0.08);
+  --shadow-md: 0 4px 12px -2px rgb(var(--kumakaan-shadow-color) / 0.12);
 
   /* Restricted spacing scale (also drives width and height utilities). */
   --spacing: initial;

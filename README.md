@@ -1,6 +1,6 @@
-# Halou, plateforme web
+# Kumakaan, plateforme web
 
-Plateforme Next.js des administrateurs et des collaborateurs de Halou, l'application de collecte vocale en pular, soussou et malinké. Fonctionnalités et identifiants (WEB-xx) : `../docs/fonctionnalites.md`, section 2.
+Plateforme Next.js des administrateurs et des collaborateurs de Kumakaan, l'application de collecte vocale en pular, soussou et malinké. Fonctionnalités et identifiants (WEB-xx) : `../docs/fonctionnalites.md`, section 2.
 
 Stack : Next.js 16 (App Router, Cache Components, `proxy.ts`), React 19, Tailwind CSS 4, TypeScript. Client de l'API typé par `openapi-typescript` et `openapi-fetch` à partir du contrat `../api/openapi.json`. Gestionnaire de paquets : **npm** (`package-lock.json` versionné).
 
@@ -79,7 +79,7 @@ src/
 
 ## Authentification
 
-- `/login` appelle `POST /api/v1/auth/login` dans une server action, puis enregistre le JWT dans un cookie `halou_token` (httpOnly, `secure` en production, `sameSite=lax`, durée de vie alignée sur l'expiration du JWT) et l'email dans `halou_email`.
+- `/login` appelle `POST /api/v1/auth/login` dans une server action, puis enregistre le JWT dans un cookie `kumakaan_token` (httpOnly, `secure` en production, `sameSite=lax`, durée de vie alignée sur l'expiration du JWT) et l'email dans `kumakaan_email`.
 - `proxy.ts` décode le rôle du JWT (sans vérifier la signature) pour rediriger vers `/login` ou vers le bon espace. **L'API reste l'autorité** : elle vérifie le jeton à chaque appel.
 - Toute réponse 401 de l'API renvoie vers `/login?expired=1`, qui invite à se reconnecter.
 - Le JWT ne quitte jamais le serveur : les appels passent par `src/lib/api/client.ts` (importe `server-only`), y compris le téléchargement de l'export, relayé par `app/admin/export/download/route.ts`.

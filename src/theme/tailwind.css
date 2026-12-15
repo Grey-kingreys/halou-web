@@ -18,6 +18,8 @@
   --color-danger: var(--kk-danger);
   --color-on-danger: var(--kk-on-danger);
   --color-success: var(--kk-success);
+  --color-accent: var(--kk-accent);
+  --color-on-accent: var(--kk-on-accent);
   --color-focus: var(--kk-focus);
 
   /* One radius per component role. */

@@ -8,6 +8,18 @@ Tout ce qui décide de l'apparence est ici. Les composants n'écrivent jamais un
 | `sizes.css` | tailles qui changent avec l'écran, une valeur par classe d'écran |
 | `tailwind.css` | rayons, ombres, échelle d'espacement, et lien entre les variables et les classes |
 
+## La règle des trois couleurs
+
+La plateforme n'utilise que trois couleurs, celles du drapeau guinéen, toutes pleines : jamais de dégradé.
+
+| Couleur | Valeur | Rôle |
+|---|---|---|
+| vert | `#0a7a46` | action principale, succès, texte de marque ; survol : variante plus sombre `#086238` |
+| jaune | `#fcd116` | mise en avant ponctuelle (par exemple l'élément actif de la navigation), toujours avec du texte sombre dessus |
+| rouge | `#ce1126` | danger, erreurs |
+
+Les neutres (fond, surface, texte, texte atténué, bordures) ne comptent pas comme couleurs. Le survol d'un bouton est une variante plus sombre ou plus claire de la même teinte, jamais une nouvelle teinte. En mode sombre, le vert et le rouge passent à une variante plus claire de la même teinte (ils servent aussi de texte et seraient illisibles sur fond sombre). Ces valeurs sont les mêmes que celles de l'application des contributeurs.
+
 ## Changer une couleur
 
 1. Dans `colors.css`, modifier la valeur dans le bloc clair **et** dans le bloc sombre (`prefers-color-scheme: dark`).

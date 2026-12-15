@@ -11,10 +11,10 @@ Prérequis : Node.js 22 ou plus, l'API démarrée (voir `../api/README.md`).
 ```bash
 npm ci                       # installe les dépendances verrouillées
 cp .env.example .env.local   # valeurs de dev factices, à adapter
-npm run dev                  # plateforme sur http://localhost:3001
+npm run dev                  # plateforme sur http://localhost:4101
 ```
 
-L'API écoute sur le port 3000 en développement : la plateforme utilise donc le port 3001 (`npm run dev` et `npm run start`).
+L'API écoute sur le port 4100 en développement : la plateforme utilise donc le port 4101 (`npm run dev` et `npm run start`).
 
 Compte de démonstration : celui créé par le seed de l'API (`ADMIN_EMAIL`, `ADMIN_PASSWORD` dans `../api/.env`).
 
@@ -30,7 +30,7 @@ Décrites dans `.env.example`. `.env.local` n'est jamais versionné.
 
 | Commande | Effet |
 |---|---|
-| `npm run dev` | serveur de développement (port 3001) |
+| `npm run dev` | serveur de développement (port 4101) |
 | `npm run build` puis `npm run start` | build et lancement de production |
 | `npm run typecheck` | vérification des types (`tsc --noEmit`) |
 | `npx eslint .` | lint sans correction |
@@ -104,7 +104,7 @@ src/
 - N'ajouter une abstraction qu'à la troisième répétition.
 
 **Tokens.** Couleurs, rayons, ombres et espacements viennent uniquement de `src/theme/` (voir `src/theme/README.md`). Les palettes et échelles par défaut de Tailwind sont désactivées : seuls les utilitaires issus des tokens existent.
-- Couleurs sémantiques, en clair et en sombre (`prefers-color-scheme`) : `background`, `surface`, `text`, `muted`, `border`, `border-control`, `primary`, `primary-hover`, `on-primary`, `danger`, `on-danger`, `success`, `focus`. Chaque couple texte et fond respecte WCAG AA (4,5:1 pour le texte, 3:1 pour les bordures de champs et l'anneau de focus).
+- Couleurs sémantiques, en clair et en sombre (`prefers-color-scheme`) : `background`, `surface`, `text`, `muted`, `border`, `border-control`, `primary`, `primary-hover`, `on-primary`, `danger`, `on-danger`, `success`, `accent`, `on-accent`, `focus`. Trois couleurs seulement (vert, jaune, rouge du drapeau guinéen), pleines, sans dégradé : voir `src/theme/README.md`. Chaque couple texte et fond respecte WCAG AA (4,5:1 pour le texte, 3:1 pour les bordures de champs et l'anneau de focus).
 - Rayons par rôle : `rounded-control` (boutons, champs), `rounded-card` (cartes, encadrés).
 - Ombres : `shadow-none`, `shadow-sm`, `shadow-md`.
 - Espacements : 0, 1, 2, 3, 4, 6, 8, 10, 12, 16 (multiples de 0,25 rem).

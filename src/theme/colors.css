@@ -1,24 +1,41 @@
 /*
- * Semantic colors, light then dark. Each "on-*" color is the text drawn on
- * top of the matching fill. Every text and background pair meets WCAG AA
- * (4.5:1 for text, 3:1 for field borders and the focus ring).
+ * Semantic colors, light then dark. The whole platform uses exactly THREE
+ * colors, the Guinean flag (green, yellow, red), plus neutrals (background,
+ * surface, text, muted text, borders). Solid fills only, no color blends.
+ * Each "on-*" color is the text drawn on top of the matching fill.
+ * Every text and background pair meets WCAG AA (4.5:1 for text, 3:1 for
+ * field borders and the focus ring). See README.md in this folder.
  */
 
 :root {
+  /* The three colors (same values as the contributors app). */
+  --kk-green: #0a7a46;
+  --kk-yellow: #fcd116;
+  --kk-red: #ce1126;
+  /* Darker green for hover on a green fill. */
+  --kk-green-hover: #086238;
+
+  /* Neutrals (not counted as colors). */
   --kk-background: #f6f3ec;
   --kk-surface: #ffffff;
   --kk-text: #1d1b16;
   --kk-text-muted: #5e594f;
   --kk-border: #e2ddd1;
   --kk-border-control: #8c8577;
-  --kk-primary: #9c3d1a;
-  --kk-primary-hover: #7f3014;
-  --kk-on-primary: #ffffff;
-  --kk-danger: #b42318;
-  --kk-on-danger: #ffffff;
-  --kk-success: #1e6b43;
-  --kk-focus: #9c3d1a;
+  --kk-focus: var(--kk-text);
   --kk-shadow-color: 29 27 22;
+
+  /* Main action, success, brand text. */
+  --kk-primary: var(--kk-green);
+  --kk-primary-hover: var(--kk-green-hover);
+  --kk-on-primary: #ffffff;
+  --kk-success: var(--kk-green);
+  /* Errors and dangerous actions. */
+  --kk-danger: var(--kk-red);
+  --kk-on-danger: #ffffff;
+  /* Occasional highlight; always a fill with dark text on it. */
+  --kk-accent: var(--kk-yellow);
+  --kk-on-accent: #1d1b16;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -29,13 +46,17 @@
     --kk-text-muted: #aba597;
     --kk-border: #34312b;
     --kk-border-control: #7a7466;
-    --kk-primary: #f0956c;
-    --kk-primary-hover: #f5ae8d;
-    --kk-on-primary: #1d1b16;
-    --kk-danger: #f7867a;
-    --kk-on-danger: #1d1b16;
-    --kk-success: #6ccb95;
-    --kk-focus: #f0956c;
     --kk-shadow-color: 0 0 0;
+
+    /*
+     * Flag green and red are too dark to read as text on dark neutrals
+     * (3.4:1 and 3.3:1), and these tokens are used for text too. In dark
+     * mode they switch to a lighter variant of the same hue, with dark text.
+     */
+    --kk-green: #3cb878;
+    --kk-green-hover: #5cc790;
+    --kk-red: #f0626f;
+    --kk-on-primary: #1d1b16;
+    --kk-on-danger: #1d1b16;
   }
 }

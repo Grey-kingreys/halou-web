@@ -81,7 +81,7 @@ function LanguageRow({
       ) : null}
       {canWrite ? (
         <details className="flex flex-col gap-3">
-          <summary className="cursor-pointer text-hint font-semibold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+          <summary className="cursor-pointer text-hint font-semibold text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
             {prompt?.audioUrl ? "Remplacer la consigne audio" : "Ajouter la consigne audio"}
           </summary>
           <div className="pt-3">
@@ -159,7 +159,7 @@ async function MissionSheet({ params, searchParams }: { params: Params; searchPa
 
       <Card className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-heading font-semibold text-text">Publication</h2>
+          <h2 className="text-heading font-bold text-text">Publication</h2>
           <MissionStatusBadge status={mission.status} />
         </div>
         {rights.canPublish ? (
@@ -182,7 +182,7 @@ async function MissionSheet({ params, searchParams }: { params: Params; searchPa
       </Card>
 
       <Card className="flex flex-col gap-4">
-        <h2 className="text-heading font-semibold text-text">Mot et phrase en français</h2>
+        <h2 className="text-heading font-bold text-text">Mot et phrase en français</h2>
         {rights.canWrite ? (
           <ActionForm
             action={updateTexts}
@@ -214,7 +214,7 @@ async function MissionSheet({ params, searchParams }: { params: Params; searchPa
       </Card>
 
       <Card className="flex flex-col gap-4">
-        <h2 className="text-heading font-semibold text-text">Image</h2>
+        <h2 className="text-heading font-bold text-text">Image</h2>
         <MissionImage src={mission.imageUrl} alt={`Image de la mission « ${mission.title} »`} size="full" />
         {rights.canWrite ? (
           <ActionForm
@@ -234,7 +234,7 @@ async function MissionSheet({ params, searchParams }: { params: Params; searchPa
       </Card>
 
       <Card className="flex flex-col gap-4">
-        <h2 className="text-heading font-semibold text-text">Voix souhaitées</h2>
+        <h2 className="text-heading font-bold text-text">Voix souhaitées</h2>
         <p className="text-muted">
           {counts.format(mission.validated)} voix validées sur {counts.format(mission.target)} souhaitées, toutes
           langues confondues.
@@ -262,7 +262,7 @@ async function MissionSheet({ params, searchParams }: { params: Params; searchPa
       </Card>
 
       <Card className="flex flex-col gap-4">
-        <h2 className="text-heading font-semibold text-text">Consigne audio et avancement par langue</h2>
+        <h2 className="text-heading font-bold text-text">Consigne audio et avancement par langue</h2>
         <ul className="flex flex-col">
           {result.data.languages.map((language) => (
             <LanguageRow key={language.code} mission={mission} language={language} canWrite={rights.canWrite} />

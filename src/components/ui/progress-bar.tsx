@@ -15,9 +15,9 @@ export function ProgressBar({ value, max, label }: ProgressBarProps) {
       aria-valuemin={0}
       aria-valuemax={max}
       aria-valuenow={Math.min(value, max)}
-      className="h-2 w-full overflow-hidden rounded-control bg-border"
+      className="h-2 w-full overflow-hidden rounded-pill bg-border"
     >
-      <div className="h-full bg-primary" style={{ width: `${percent}%` }} />
+      <div className="h-full rounded-pill bg-gold-bar" style={{ width: `${percent}%` }} />
     </div>
   );
 }

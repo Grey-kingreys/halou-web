@@ -4,7 +4,7 @@ import type {
   SelectHTMLAttributes,
 } from "react";
 
-const controlClasses =
+export const controlClasses =
   "w-full rounded-control border border-border-control bg-surface px-3 text-body text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-danger";
 
 type FieldFrameProps = {
@@ -15,7 +15,7 @@ type FieldFrameProps = {
   children: ReactNode;
 };
 
-function FieldFrame({ id, label, hint, error, children }: FieldFrameProps) {
+export function FieldFrame({ id, label, hint, error, children }: FieldFrameProps) {
   return (
     <div className="flex flex-col gap-2">
       <label htmlFor={id} className="text-hint font-semibold text-text">
@@ -36,7 +36,7 @@ function FieldFrame({ id, label, hint, error, children }: FieldFrameProps) {
   );
 }
 
-function describedBy(id: string, hint?: string, error?: string) {
+export function describedBy(id: string, hint?: string, error?: string) {
   if (error) return `${id}-error`;
   if (hint) return `${id}-hint`;
   return undefined;

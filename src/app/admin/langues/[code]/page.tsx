@@ -78,7 +78,7 @@ async function LanguageSheet({ params, searchParams }: { params: Params; searchP
         ) : null}
 
         <Card className="flex flex-col gap-4">
-          <h2 className="text-heading font-semibold text-text">Audio du nom</h2>
+          <h2 className="text-heading font-bold text-text">Audio du nom</h2>
           {language.nameAudioUrl ? (
             <audio
               controls
@@ -99,7 +99,7 @@ async function LanguageSheet({ params, searchParams }: { params: Params; searchP
 
         <Card className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center gap-3">
-            <h2 className="text-heading font-semibold text-text">Collecte</h2>
+            <h2 className="text-heading font-bold text-text">Collecte</h2>
             <LanguageStatusBadge active={language.isActive} />
           </div>
           <p className="max-w-prose text-muted">

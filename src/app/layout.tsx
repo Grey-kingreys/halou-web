@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
-import { Atkinson_Hyperlegible_Next } from "next/font/google";
+import { Poppins } from "next/font/google";
+import { Suspense, type ReactNode } from "react";
 import { APP_NAME } from "@/config/app";
+import { readTheme } from "@/lib/theme";
 import "./globals.css";
 
-const atkinson = Atkinson_Hyperlegible_Next({
-  variable: "--font-atkinson",
+const poppins = Poppins({
+  variable: "--font-poppins",
   subsets: ["latin", "latin-ext"],
-  // Next has no metrics for this family: use a plain system fallback.
-  adjustFontFallback: false,
-  fallback: ["system-ui", "sans-serif"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -17,13 +18,27 @@ export const metadata: Metadata = {
     template: `%s | ${APP_NAME}`,
   },
   description:
-    "Plateforme Kumakaan : suivi de la collecte de voix en pular, soussou et malinké, gestion des missions et export des enregistrements validés.",
+    "Plateforme Koumakaan : suivi de la collecte de voix en pular, soussou et malinké, gestion des missions et export des enregistrements validés.",
 };
+
+// Light unless the user chose dark: the cookie is read on the server so the first paint is right.
+async function ThemedDocument({ children }: { children: ReactNode }) {
+  const theme = await readTheme();
+  return (
+    <html
+      lang="fr"
+      data-theme={theme}
+      className={`${poppins.variable} h-full antialiased`}
+    >
+      <body className="flex min-h-full flex-col font-sans">{children}</body>
+    </html>
+  );
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" className={`${atkinson.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col font-sans">{children}</body>
-    </html>
+    <Suspense fallback={null}>
+      <ThemedDocument>{children}</ThemedDocument>
+    </Suspense>
   );
 }

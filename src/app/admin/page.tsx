@@ -6,12 +6,17 @@ import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
+import { ProgressBar } from "@/components/ui/progress-bar";
 import { RetryButton } from "@/components/ui/retry-button";
 import { LogoutButton } from "@/components/logout-button";
 import { callApi } from "@/lib/api/client";
 import { failureMessages } from "@/lib/api/failures";
 import type { components } from "@/lib/api/schema";
 import { ageRangeLabels, genderLabels, labelOf, modeLabels, regionLabels } from "@/lib/labels";
+import { GettingStarted } from "./_components/getting-started";
+import { HoursBars } from "./_components/hours-bars";
+import { LatestVoices } from "./_components/latest-voices";
+import { StatTile } from "./_components/stat-tile";
 
 export const metadata: Metadata = {
   title: "Statistiques",
@@ -20,7 +25,7 @@ export const metadata: Metadata = {
 type Stats = components["schemas"]["DashboardOut"];
 type BreakdownRow = components["schemas"]["BreakdownRow"];
 
-type Row = { key: string; label: string; cells: string[] };
+type Row = { key: string; label: string; recorded: number; cells: string[] };
 type Table = { columns: string[]; rows: Row[] };
 
 const dimensions = [
@@ -44,6 +49,7 @@ function breakdownRows(rows: BreakdownRow[], labels: Record<string, string>): Ro
   return rows.map((row) => ({
     key: row.key,
     label: labelOf(labels, row.key),
+    recorded: row.hoursRecorded,
     cells: [
       formatHours(row.hoursRecorded),
       formatHours(row.hoursValidated),
@@ -62,6 +68,7 @@ function tableFor(stats: Stats, dimension: Dimension): Table {
         rows: stats.languages.map((language) => ({
           key: language.code,
           label: language.name,
+          recorded: language.hoursRecorded,
           cells: [
             formatHours(language.hoursRecorded),
             formatHours(language.hoursValidated),
@@ -104,83 +111,126 @@ function DimensionFilter({ active }: { active: Dimension }) {
   );
 }
 
-function Figure({ label, value }: { label: string; value: string }) {
-  return (
-    <Card className="flex flex-col gap-1">
-      <p className="text-hint text-muted">{label}</p>
-      <p className="text-stat font-semibold text-text">{value}</p>
-    </Card>
-  );
-}
-
 function SeeMissions() {
   return (
-    <Link href="/admin/missions" className={buttonClasses({ variant: "secondary" })}>
+    <Link href="/admin/missions" className={buttonClasses()}>
       Voir les missions
     </Link>
   );
 }
 
-function StatsFigures({ stats, dimension }: { stats: Stats; dimension: Dimension }) {
-  const table = tableFor(stats, dimension);
-  if (stats.recordings === 0 && stats.contributors === 0) {
-    return (
-      <EmptyState
-        title="Aucune voix collectée pour l’instant"
-        description="Les chiffres apparaîtront dès que les contributeurs enverront leurs premiers enregistrements. Vérifiez que des missions sont en cours."
-        actions={<SeeMissions />}
-      />
-    );
-  }
+function Breakdown({ table, dimension }: { table: Table; dimension: Dimension }) {
+  const label = dimension.label.toLowerCase();
   return (
-    <div className="flex flex-col gap-6">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Figure label="Heures collectées" value={formatHours(stats.hoursRecorded)} />
-        <Figure label="Heures validées" value={formatHours(stats.hoursValidated)} />
-        <Figure label="Enregistrements" value={counts.format(stats.recordings)} />
-        <Figure label="Contributeurs" value={counts.format(stats.contributors)} />
+    <Card className="flex flex-col gap-6">
+      <div className="flex flex-col gap-4">
+        <h2 className="text-heading font-bold text-text">Heures collectées par {label}</h2>
+        <DimensionFilter active={dimension} />
       </div>
       {table.rows.length === 0 ? (
-        <EmptyState
-          title={`Pas encore de répartition par ${dimension.label.toLowerCase()}`}
-          description="Les enregistrements n’ont pas encore pu être classés selon ce critère. Choisissez une autre répartition ci-dessus, ou vérifiez les missions en cours."
-          actions={<SeeMissions />}
-        />
+        <p className="max-w-prose text-muted">
+          Les enregistrements n’ont pas encore pu être classés par {label}. Choisissez une autre
+          répartition ci-dessus.
+        </p>
       ) : (
-        <Card>
-          <table className="w-full text-left">
-            <caption className="pb-4 text-left font-semibold text-text">
-              Répartition par {dimension.label.toLowerCase()}
-            </caption>
-            <thead>
-              <tr className="border-b border-border text-hint text-muted">
-                <th scope="col" className="py-2 font-semibold">
-                  {dimension.label}
-                </th>
-                {table.columns.map((column) => (
-                  <th key={column} scope="col" className="py-2 text-right font-semibold">
-                    {column}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {table.rows.map((row) => (
-                <tr key={row.key} className="border-b border-border last:border-b-0">
-                  <th scope="row" className="py-3 font-normal">
-                    {row.label}
-                  </th>
-                  {row.cells.map((cell, index) => (
-                    <td key={table.columns[index]} className="py-3 text-right">
-                      {cell}
-                    </td>
+        <>
+          <HoursBars
+            rows={table.rows.map((row) => ({
+              key: row.key,
+              label: row.label,
+              value: row.recorded,
+              text: formatHours(row.recorded),
+            }))}
+          />
+          <details>
+            <summary className="cursor-pointer text-hint font-semibold text-brand underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+              Voir le détail en tableau
+            </summary>
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full text-left">
+                <caption className="sr-only">Répartition par {label}</caption>
+                <thead>
+                  <tr className="border-b border-border text-hint text-muted">
+                    <th scope="col" className="py-2 pr-4 font-semibold">
+                      {dimension.label}
+                    </th>
+                    {table.columns.map((column) => (
+                      <th
+                        key={column}
+                        scope="col"
+                        className="px-2 py-2 text-right font-semibold whitespace-nowrap"
+                      >
+                        {column}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {table.rows.map((row) => (
+                    <tr key={row.key} className="border-b border-border last:border-b-0">
+                      <th scope="row" className="py-3 pr-4 font-normal">
+                        {row.label}
+                      </th>
+                      {row.cells.map((cell, index) => (
+                        <td
+                          key={table.columns[index]}
+                          className="px-2 py-3 text-right tabular-nums whitespace-nowrap"
+                        >
+                          {cell}
+                        </td>
+                      ))}
+                    </tr>
                   ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Card>
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </>
       )}
+    </Card>
+  );
+}
+
+function StatsFigures({ stats, dimension }: { stats: Stats; dimension: Dimension }) {
+  const percent =
+    stats.hoursRecorded > 0 ? Math.round((stats.hoursValidated / stats.hoursRecorded) * 100) : 0;
+  const empty = stats.hoursRecorded === 0;
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatTile label="Heures collectées" value={formatHours(stats.hoursRecorded)}>
+          <p className="text-hint text-muted">Toutes les voix reçues</p>
+        </StatTile>
+        <StatTile label="Heures validées" value={formatHours(stats.hoursValidated)}>
+          <p className="text-hint font-semibold text-success-text">
+            {percent} % des heures collectées
+          </p>
+          <ProgressBar
+            value={stats.hoursValidated}
+            max={stats.hoursRecorded}
+            label="Part des heures collectées qui sont validées"
+          />
+        </StatTile>
+        <StatTile label="Enregistrements" value={counts.format(stats.recordings)}>
+          <p className="text-hint text-muted">Voix envoyées</p>
+        </StatTile>
+        <StatTile label="Contributeurs" value={counts.format(stats.contributors)}>
+          <p className="text-hint text-muted">Personnes qui ont enregistré</p>
+        </StatTile>
+      </div>
+      {empty ? <GettingStarted /> : null}
+      <div className={`grid items-start gap-6 ${empty ? "" : "xl:grid-cols-2"}`}>
+        {empty ? null : <Breakdown table={tableFor(stats, dimension)} dimension={dimension} />}
+        <Suspense
+          fallback={
+            <p role="status" className="text-muted">
+              Chargement des dernières voix…
+            </p>
+          }
+        >
+          <LatestVoices />
+        </Suspense>
+      </div>
     </div>
   );
 }
@@ -190,34 +240,24 @@ async function StatsView({ searchParams }: { searchParams: PageProps<"/admin">["
   const dimension = dimensions.find((d) => d.key === par) ?? dimensions[0];
   const result = await callApi((api) => api.GET("/api/v1/admin/dashboard"));
 
-  let content;
-  if (result.ok) {
-    content = <StatsFigures stats={result.data} dimension={dimension} />;
-  } else if (result.failure === "not-ready") {
-    content = (
+  if (result.ok) return <StatsFigures stats={result.data} dimension={dimension} />;
+  if (result.failure === "not-ready") {
+    return (
       <EmptyState
         title="Les statistiques arrivent bientôt"
         description="Le calcul des heures collectées et validées n’est pas encore en place. En attendant, vous pouvez préparer les missions des contributeurs."
         actions={<SeeMissions />}
       />
     );
-  } else {
-    content = (
-      <Notice
-        tone="danger"
-        title="Impossible d’afficher les statistiques pour le moment"
-        action={result.failure === "forbidden" ? <LogoutButton /> : <RetryButton />}
-      >
-        {failureMessages[result.failure]}
-      </Notice>
-    );
   }
-
   return (
-    <div className="flex flex-col gap-6">
-      <DimensionFilter active={dimension} />
-      {content}
-    </div>
+    <Notice
+      tone="danger"
+      title="Impossible d’afficher les statistiques pour le moment"
+      action={result.failure === "forbidden" ? <LogoutButton /> : <RetryButton />}
+    >
+      {failureMessages[result.failure]}
+    </Notice>
   );
 }
 

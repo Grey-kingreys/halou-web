@@ -72,7 +72,7 @@ async function LanguageList() {
         title="Aucune langue"
         description="Une langue est ouverte à la collecte quand elle a l’audio de son nom. Ajoutez la première."
         actions={
-          <Link href="/admin/langues/new" className={buttonClasses()}>
+          <Link href="/admin/langues/new" className={buttonClasses({ size: "lg" })}>
             Ajouter une langue
           </Link>
         }
@@ -114,7 +114,7 @@ async function LanguageActions() {
   const rights = await loadLanguageRights();
   if (!rights.canManage) return null;
   return (
-    <Link href="/admin/langues/new" className={buttonClasses()}>
+    <Link href="/admin/langues/new" className={buttonClasses({ size: "lg" })}>
       Ajouter une langue
     </Link>
   );

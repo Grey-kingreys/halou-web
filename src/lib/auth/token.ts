@@ -10,6 +10,7 @@ export const TOKEN_COOKIE = "kumakaan_token";
 export const REFRESH_COOKIE = "kumakaan_refresh";
 export const EMAIL_COOKIE = "kumakaan_email";
 export const ROLE_COOKIE = "kumakaan_role";
+export const NAME_COOKIE = "kumakaan_name";
 
 /** Lifetime of the refresh token and of the cookies that outlive the access token. */
 export const REFRESH_MAX_AGE = 7 * 24 * 60 * 60;

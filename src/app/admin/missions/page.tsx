@@ -176,7 +176,7 @@ async function MissionList({ searchParams }: { searchParams: SearchParams }) {
         title="Aucune mission"
         description="Une mission, c’est une image que les contributeurs décrivent à voix haute, avec la consigne dite dans chaque langue. Créez la première."
         actions={
-          <Link href="/admin/missions/new" className={buttonClasses()}>
+          <Link href="/admin/missions/new" className={buttonClasses({ size: "lg" })}>
             Créer une mission
           </Link>
         }
@@ -233,7 +233,7 @@ async function MissionActions() {
   const rights = await loadMissionRights();
   if (!rights.canWrite) return null;
   return (
-    <Link href="/admin/missions/new" className={buttonClasses()}>
+    <Link href="/admin/missions/new" className={buttonClasses({ size: "lg" })}>
       Créer une mission
     </Link>
   );

@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { refreshSession } from "@/lib/auth/refresh";
 import {
   EMAIL_COOKIE,
+  NAME_COOKIE,
   REFRESH_COOKIE,
   REFRESH_MAX_AGE,
   ROLE_COOKIE,
@@ -15,7 +16,7 @@ function redirectToLogin(request: NextRequest, expired: boolean) {
   if (expired) url.searchParams.set("expired", "1");
   const response = NextResponse.redirect(url);
   if (expired) {
-    for (const name of [TOKEN_COOKIE, REFRESH_COOKIE, EMAIL_COOKIE, ROLE_COOKIE]) {
+    for (const name of [TOKEN_COOKIE, REFRESH_COOKIE, EMAIL_COOKIE, ROLE_COOKIE, NAME_COOKIE]) {
       response.cookies.delete(name);
     }
   }

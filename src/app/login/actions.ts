@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { apiWithToken, publicApi } from "@/lib/api/client";
 import {
   EMAIL_COOKIE,
+  NAME_COOKIE,
   REFRESH_COOKIE,
   REFRESH_MAX_AGE,
   ROLE_COOKIE,
@@ -80,6 +81,11 @@ export async function login(
   store.set(REFRESH_COOKIE, tokens.refreshToken, cookieOptions(REFRESH_MAX_AGE));
   store.set(EMAIL_COOKIE, me.email, cookieOptions(REFRESH_MAX_AGE));
   store.set(ROLE_COOKIE, me.role, cookieOptions(REFRESH_MAX_AGE));
+  if (me.fullName) {
+    store.set(NAME_COOKIE, me.fullName, cookieOptions(REFRESH_MAX_AGE));
+  } else {
+    store.delete(NAME_COOKIE);
+  }
 
   redirect(homePath(me.role));
 }

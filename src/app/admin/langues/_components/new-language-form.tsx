@@ -17,7 +17,7 @@ export function NewLanguageForm() {
   return (
     <form onSubmit={onSubmit} className="flex max-w-form flex-col gap-8">
       <Card className="flex flex-col gap-4">
-        <h2 className="text-heading font-semibold text-text">1. La langue</h2>
+        <h2 className="text-heading font-bold text-text">1. La langue</h2>
         <TextField
           name="name"
           label="Nom de la langue"
@@ -48,7 +48,7 @@ export function NewLanguageForm() {
       </Card>
 
       <Card className="flex flex-col gap-4">
-        <h2 className="text-heading font-semibold text-text">2. L’audio du nom</h2>
+        <h2 className="text-heading font-bold text-text">2. L’audio du nom</h2>
         <p className="max-w-prose text-muted">
           Une langue ne va pas sans l’audio de son nom : une personne qui parle cette langue le dit à voix
           haute. Les contributeurs l’entendent pour reconnaître leur langue.

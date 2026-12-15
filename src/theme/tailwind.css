@@ -8,6 +8,8 @@
   --color-*: initial;
   --color-background: var(--kk-background);
   --color-surface: var(--kk-surface);
+  --color-surface-muted: var(--kk-surface-muted);
+  --color-tint: var(--kk-tint);
   --color-text: var(--kk-text);
   --color-muted: var(--kk-text-muted);
   --color-border: var(--kk-border);
@@ -15,22 +17,35 @@
   --color-primary: var(--kk-primary);
   --color-primary-hover: var(--kk-primary-hover);
   --color-on-primary: var(--kk-on-primary);
+  --color-brand: var(--kk-brand-text);
+  --color-green-light: var(--kk-green-light);
+  --color-nav: var(--kk-nav-text);
   --color-danger: var(--kk-danger);
   --color-on-danger: var(--kk-on-danger);
+  --color-danger-soft: var(--kk-danger-soft);
+  --color-warning: var(--kk-warning);
+  --color-on-warning: var(--kk-on-warning);
   --color-success: var(--kk-success);
-  --color-accent: var(--kk-accent);
-  --color-on-accent: var(--kk-on-accent);
+  --color-on-success: var(--kk-on-success);
+  --color-success-text: var(--kk-success-text);
+  --color-success-soft: var(--kk-success-soft);
+  --color-gold: var(--kk-gold);
+  --color-on-gold: var(--kk-on-gold);
+  --color-gold-light: var(--kk-gold-light);
+  --color-gold-bar: var(--kk-gold-bar);
+  --color-gold-text: var(--kk-gold-text);
+  --color-gold-soft: var(--kk-gold-soft);
+  --color-neutral-soft: var(--kk-neutral-soft);
   --color-focus: var(--kk-focus);
 
   /* One radius per component role. */
   --radius-*: initial;
-  --radius-control: 0.375rem;
-  --radius-card: 0.625rem;
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+  --radius-pill: 999px;
 
-  /* Shadow scale: none (shadow-none), sm, md. */
+  /* No shadows: surfaces are told apart by thin borders and light fills. */
   --shadow-*: initial;
-  --shadow-sm: 0 1px 2px 0 rgb(var(--kk-shadow-color) / 0.08);
-  --shadow-md: 0 4px 12px -2px rgb(var(--kk-shadow-color) / 0.12);
 
   /* Text sizes by role: hint (small labels), body, heading, title, stat. */
   --text-*: initial;
@@ -57,14 +72,18 @@
   --spacing-10: 2.5rem;
   --spacing-12: 3rem;
   --spacing-16: 4rem;
+  --spacing-20: 5rem;
 
   /* Sizes that follow the screen class (see sizes.css). */
   --spacing-control: var(--kk-touch-min);
   --spacing-control-sm: var(--kk-touch-compact);
+  --spacing-control-lg: var(--kk-touch-large);
+  --spacing-icon: var(--kk-size-icon);
   --spacing-page: var(--kk-space-page);
   --spacing-sidebar: var(--kk-size-sidebar);
   --container-content: var(--kk-size-content);
   --container-form: var(--kk-size-form);
+  --container-login: var(--kk-size-login);
 
-  --font-sans: var(--font-atkinson);
+  --font-sans: var(--font-poppins);
 }

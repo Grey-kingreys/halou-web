@@ -77,7 +77,7 @@ async function VoiceSheet({ params }: { params: Params }) {
       <div className="flex max-w-content flex-col gap-8">
         <Card className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center gap-3">
-            <h2 className="text-heading font-semibold text-text">Écouter</h2>
+            <h2 className="text-heading font-bold text-text">Écouter</h2>
             <VoiceStatusBadge status={voice.status} />
           </div>
           {voice.status === "retire" ? (
@@ -97,7 +97,7 @@ async function VoiceSheet({ params }: { params: Params }) {
         </Card>
 
         <Card className="flex flex-col gap-4">
-          <h2 className="text-heading font-semibold text-text">La mission</h2>
+          <h2 className="text-heading font-bold text-text">La mission</h2>
           {mission ? (
             <>
               <MissionImage src={mission.imageUrl} alt={`Image de la mission « ${mission.title} »`} size="full" />
@@ -117,7 +117,7 @@ async function VoiceSheet({ params }: { params: Params }) {
         </Card>
 
         <Card className="flex flex-col gap-4">
-          <h2 className="text-heading font-semibold text-text">Avis des autres contributeurs</h2>
+          <h2 className="text-heading font-bold text-text">Avis des autres contributeurs</h2>
           <p className="text-text">
             {counts.format(voice.votesYes)} oui et {counts.format(voice.votesNo)} non. Une voix est validée au
             troisième « oui » de trois personnes qui parlent la même langue. La décision d’un linguiste passe
@@ -134,7 +134,7 @@ async function VoiceSheet({ params }: { params: Params }) {
         </Card>
 
         <Card className="flex flex-col gap-4">
-          <h2 className="text-heading font-semibold text-text">La personne qui parle</h2>
+          <h2 className="text-heading font-bold text-text">La personne qui parle</h2>
           <p className="text-hint text-muted">Son identité n’est jamais affichée.</p>
           <dl className="grid gap-4 sm:grid-cols-2">
             <Fact term="Âge">{labelOf(ageRangeLabels, voice.speakerAgeRange ?? "inconnu")}</Fact>
@@ -145,7 +145,7 @@ async function VoiceSheet({ params }: { params: Params }) {
         </Card>
 
         <Card className="flex flex-col gap-4">
-          <h2 className="text-heading font-semibold text-text">Ce que dit la personne</h2>
+          <h2 className="text-heading font-bold text-text">Ce que dit la personne</h2>
           {rights.canReview ? (
             <TranscriptionForm voiceId={voice.id} current={voice.transcription} />
           ) : (
@@ -154,7 +154,7 @@ async function VoiceSheet({ params }: { params: Params }) {
         </Card>
 
         <Card className="flex flex-col gap-4">
-          <h2 className="text-heading font-semibold text-text">Décision</h2>
+          <h2 className="text-heading font-bold text-text">Décision</h2>
           {rights.canReview ? (
             voice.status === "retire" ? (
               <p className="text-muted">Cette voix a été retirée : elle ne peut plus être validée ni rejetée.</p>

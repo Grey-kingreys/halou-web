@@ -19,7 +19,7 @@ export function NewMissionForm({ languages }: { languages: MissionLanguage[] }) 
   return (
     <form onSubmit={onSubmit} className="flex max-w-form flex-col gap-8">
       <Card className="flex flex-col gap-4">
-        <h2 className="text-heading font-semibold text-text">1. La mission</h2>
+        <h2 className="text-heading font-bold text-text">1. La mission</h2>
         <TextField
           name="word"
           label="Mot en français"
@@ -51,7 +51,7 @@ export function NewMissionForm({ languages }: { languages: MissionLanguage[] }) 
       </Card>
 
       <Card className="flex flex-col gap-4">
-        <h2 className="text-heading font-semibold text-text">2. L’image</h2>
+        <h2 className="text-heading font-bold text-text">2. L’image</h2>
         <MediaFileField
           name="image"
           kind="image"
@@ -63,7 +63,7 @@ export function NewMissionForm({ languages }: { languages: MissionLanguage[] }) 
 
       <Card className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <h2 className="text-heading font-semibold text-text">3. La consigne dite à voix haute</h2>
+          <h2 className="text-heading font-bold text-text">3. La consigne dite à voix haute</h2>
           <p className="text-muted">
             Une consigne audio par langue. Vous pouvez en laisser pour plus tard : la mission restera
             en brouillon tant qu’elle n’est pas publiée.

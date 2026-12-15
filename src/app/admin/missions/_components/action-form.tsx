@@ -42,7 +42,7 @@ export function FormMessage({ state }: { state: ActionState }) {
   }
   if (state.status === "success" && state.message) {
     return (
-      <p role="status" className="font-semibold text-success">
+      <p role="status" className="font-semibold text-success-text">
         {state.message}
       </p>
     );

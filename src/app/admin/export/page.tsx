@@ -76,7 +76,7 @@ async function ExportForm() {
           defaultValue=""
         />
         <div>
-          <Button type="submit">Télécharger l’export</Button>
+          <Button type="submit" size="lg">Télécharger l’export</Button>
         </div>
       </form>
     </Card>
@@ -95,7 +95,7 @@ export default function ExportPage({ searchParams }: PageProps<"/admin/export">)
       </Suspense>
       <div className="grid max-w-content gap-6 lg:grid-cols-2">
         <Card className="flex flex-col gap-3">
-          <h2 className="text-heading font-semibold">Ce que contient le fichier</h2>
+          <h2 className="text-heading font-bold">Ce que contient le fichier</h2>
           <ul className="flex list-disc flex-col gap-2 pl-6 text-text">
             <li>Un fichier CSV à enregistrer sur votre ordinateur.</li>
             <li>

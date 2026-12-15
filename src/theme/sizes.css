@@ -4,12 +4,25 @@
  * every size for a wider screen class. Components never set these sizes
  * themselves: they use the utilities mapped in tailwind.css.
  *
+ * Touch heights (--kk-touch-*) are the exception: they are the same on every
+ * screen so that buttons and fields look alike everywhere
+ * (sm 32px, md 40px, lg 48px).
+ *
  * Screen classes (viewport width):
  *   phone        below 768px
  *   tablet       from 768px
  *   desktop      from 1024px
  *   large screen from 1536px
  */
+
+/* Same on every screen. */
+:root {
+  --kk-touch-compact: 2rem;
+  --kk-touch-min: 2.5rem;
+  --kk-touch-large: 3rem;
+  --kk-size-login: 25rem;
+  --kk-size-icon: 1.25rem;
+}
 
 /* Phone. */
 :root {
@@ -18,9 +31,6 @@
   --kk-text-heading: 1.125rem;
   --kk-text-title: 1.5rem;
   --kk-text-stat: 1.875rem;
-
-  --kk-touch-min: 2.5rem;
-  --kk-touch-compact: 2rem;
 
   --kk-space-page: 1.5rem;
   --kk-size-sidebar: 15rem;
@@ -36,9 +46,6 @@
     --kk-text-heading: 1.125rem;
     --kk-text-title: 1.5rem;
     --kk-text-stat: 1.875rem;
-
-    --kk-touch-min: 2.5rem;
-    --kk-touch-compact: 2rem;
 
     --kk-space-page: 2rem;
     --kk-size-sidebar: 15rem;
@@ -56,9 +63,6 @@
     --kk-text-title: 1.5rem;
     --kk-text-stat: 1.875rem;
 
-    --kk-touch-min: 2.5rem;
-    --kk-touch-compact: 2rem;
-
     --kk-space-page: 2rem;
     --kk-size-sidebar: 15rem;
     --kk-size-content: 56rem;
@@ -74,9 +78,6 @@
     --kk-text-heading: 1.25rem;
     --kk-text-title: 1.75rem;
     --kk-text-stat: 2.25rem;
-
-    --kk-touch-min: 2.75rem;
-    --kk-touch-compact: 2.25rem;
 
     --kk-space-page: 2.5rem;
     --kk-size-sidebar: 17rem;

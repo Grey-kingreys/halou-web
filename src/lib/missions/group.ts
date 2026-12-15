@@ -51,7 +51,8 @@ export type Mission = {
   prompts: Prompt[];
   /** Instruction of each language, by language code. */
   byLanguage: Map<string, Prompt>;
-  recordings: number;
+  /** Validated voices, the count compared to the quota. */
+  validated: number;
   target: number;
 };
 
@@ -93,7 +94,7 @@ export function groupMissions(prompts: Prompt[], languages: MissionLanguage[]): 
       status: overallStatus(sorted),
       prompts: sorted,
       byLanguage: new Map(sorted.map((prompt) => [prompt.languageCode, prompt])),
-      recordings: sorted.reduce((sum, prompt) => sum + prompt.recordingsCount, 0),
+      validated: sorted.reduce((sum, prompt) => sum + prompt.validatedCount, 0),
       target: sorted.reduce((sum, prompt) => sum + prompt.targetRecordings, 0),
     };
   });

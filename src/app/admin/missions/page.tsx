@@ -77,12 +77,12 @@ function MissionRow({
       </div>
       <div className="flex flex-col gap-2 md:w-48 md:shrink-0">
         <p className="text-hint text-text">
-          {counts.format(mission.recordings)} voix reçues sur {counts.format(mission.target)} souhaitées
+          {counts.format(mission.validated)} voix validées sur {counts.format(mission.target)} souhaitées
         </p>
         <ProgressBar
-          value={mission.recordings}
+          value={mission.validated}
           max={mission.target}
-          label={`Voix reçues pour la mission « ${mission.title} »`}
+          label={`Voix validées pour la mission « ${mission.title} »`}
         />
       </div>
       <div className="md:w-40 md:shrink-0">
@@ -244,7 +244,7 @@ export default function MissionsPage({ searchParams }: { searchParams: SearchPar
     <main className="flex flex-col gap-8 p-page">
       <PageHeader
         title="Missions"
-        description="Les images que les contributeurs décrivent à voix haute, avec la consigne dite dans chaque langue, le nombre de voix reçues et celui qui est souhaité."
+        description="Les images que les contributeurs décrivent à voix haute, avec la consigne dite dans chaque langue, le nombre de voix validées et celui qui est souhaité."
         actions={
           <Suspense fallback={null}>
             <MissionActions />

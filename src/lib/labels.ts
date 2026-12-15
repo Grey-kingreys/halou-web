@@ -60,6 +60,12 @@ export const regionLabels: Record<string, string> = {
   inconnu: "Non précisée",
 };
 
+export const modeLabels: Record<string, string> = {
+  simple: "Sans compte",
+  challenger: "Challenger",
+  inconnu: "Non précisé",
+};
+
 export function labelOf(labels: Record<string, string>, key: string): string {
   return labels[key] ?? key;
 }

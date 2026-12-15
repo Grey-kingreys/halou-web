@@ -11,13 +11,14 @@ import { LogoutButton } from "@/components/logout-button";
 import { callApi } from "@/lib/api/client";
 import { failureMessages } from "@/lib/api/failures";
 import type { components } from "@/lib/api/schema";
-import { ageRangeLabels, genderLabels, labelOf, regionLabels } from "@/lib/labels";
+import { ageRangeLabels, genderLabels, labelOf, modeLabels, regionLabels } from "@/lib/labels";
 
 export const metadata: Metadata = {
   title: "Statistiques",
 };
 
 type Stats = components["schemas"]["DashboardOut"];
+type BreakdownRow = components["schemas"]["BreakdownRow"];
 
 type Row = { key: string; label: string; cells: string[] };
 type Table = { columns: string[]; rows: Row[] };
@@ -27,6 +28,7 @@ const dimensions = [
   { key: "region", label: "Région" },
   { key: "gender", label: "Genre" },
   { key: "age", label: "Âge" },
+  { key: "mode", label: "Parcours" },
 ] as const;
 
 type Dimension = (typeof dimensions)[number];
@@ -38,20 +40,25 @@ function formatHours(value: number) {
   return `${hours.format(value)} h`;
 }
 
-function countRows(values: Record<string, number>, labels: Record<string, string>): Row[] {
-  return Object.entries(values).map(([key, count]) => ({
-    key,
-    label: labelOf(labels, key),
-    cells: [counts.format(count)],
+function breakdownRows(rows: BreakdownRow[], labels: Record<string, string>): Row[] {
+  return rows.map((row) => ({
+    key: row.key,
+    label: labelOf(labels, row.key),
+    cells: [
+      formatHours(row.hoursRecorded),
+      formatHours(row.hoursValidated),
+      counts.format(row.recordings),
+    ],
   }));
 }
 
-/** Rows of the breakdown table: hours per language, recordings for the other criteria. */
+/** Rows of the breakdown table: hours collected and validated, and recordings, per criterion. */
 function tableFor(stats: Stats, dimension: Dimension): Table {
+  const columns = ["Collectées", "Validées", "Enregistrements"];
   switch (dimension.key) {
     case "language":
       return {
-        columns: ["Collectées", "Validées", "Enregistrements"],
+        columns,
         rows: stats.languages.map((language) => ({
           key: language.code,
           label: language.name,
@@ -63,11 +70,13 @@ function tableFor(stats: Stats, dimension: Dimension): Table {
         })),
       };
     case "region":
-      return { columns: ["Enregistrements"], rows: countRows(stats.byRegion, regionLabels) };
+      return { columns, rows: breakdownRows(stats.breakdowns.regions, regionLabels) };
     case "gender":
-      return { columns: ["Enregistrements"], rows: countRows(stats.byGender, genderLabels) };
+      return { columns, rows: breakdownRows(stats.breakdowns.genders, genderLabels) };
     case "age":
-      return { columns: ["Enregistrements"], rows: countRows(stats.byAgeRange, ageRangeLabels) };
+      return { columns, rows: breakdownRows(stats.breakdowns.ageRanges, ageRangeLabels) };
+    case "mode":
+      return { columns, rows: breakdownRows(stats.breakdowns.modes, modeLabels) };
   }
 }
 
@@ -217,7 +226,7 @@ export default function StatsPage({ searchParams }: PageProps<"/admin">) {
     <main className="flex flex-col gap-8 p-page">
       <PageHeader
         title="Statistiques"
-        description="Heures de voix collectées et validées par langue, et nombre d’enregistrements par région, genre et âge."
+        description="Heures de voix collectées et validées par langue, région, genre, âge et parcours (sans compte ou Challenger), avec le nombre d’enregistrements."
       />
       <Suspense fallback={<p role="status" className="text-muted">Chargement des chiffres…</p>}>
         <StatsView searchParams={searchParams} />

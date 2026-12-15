@@ -55,15 +55,15 @@ function LanguageRow({
         <h3 className="font-semibold text-text">{language.name}</h3>
         <p className="text-hint text-muted">
           {prompt
-            ? `${counts.format(prompt.recordingsCount)} voix reçues sur ${counts.format(prompt.targetRecordings)} souhaitées`
+            ? `${counts.format(prompt.validatedCount)} voix validées sur ${counts.format(prompt.targetRecordings)} souhaitées`
             : "Pas encore de consigne dans cette langue"}
         </p>
       </div>
       {prompt ? (
         <ProgressBar
-          value={prompt.recordingsCount}
+          value={prompt.validatedCount}
           max={prompt.targetRecordings}
-          label={`Voix reçues en ${language.name}`}
+          label={`Voix validées en ${language.name}`}
         />
       ) : null}
       {prompt?.audioUrl ? (
@@ -236,10 +236,10 @@ async function MissionSheet({ params, searchParams }: { params: Params; searchPa
       <Card className="flex flex-col gap-4">
         <h2 className="text-heading font-semibold text-text">Voix souhaitées</h2>
         <p className="text-muted">
-          {counts.format(mission.recordings)} voix reçues sur {counts.format(mission.target)} souhaitées, toutes
+          {counts.format(mission.validated)} voix validées sur {counts.format(mission.target)} souhaitées, toutes
           langues confondues.
         </p>
-        <ProgressBar value={mission.recordings} max={mission.target} label="Voix reçues, toutes langues" />
+        <ProgressBar value={mission.validated} max={mission.target} label="Voix validées, toutes langues" />
         {rights.canWrite ? (
           <ActionForm
             action={updateQuota}

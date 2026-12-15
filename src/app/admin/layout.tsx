@@ -18,7 +18,9 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
           <p className="text-heading font-semibold text-primary">{APP_NAME}</p>
           <p className="text-hint text-muted">Administration</p>
         </div>
-        <AdminNav />
+        <Suspense fallback={null}>
+          <AdminNav />
+        </Suspense>
         <div className="flex flex-col gap-3 md:mt-auto">
           <Suspense fallback={null}>
             <ViewerEmail />

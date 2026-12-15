@@ -81,7 +81,11 @@ export function UserMenu({ name, role, email, theme }: UserMenuProps) {
         <span className="flex min-w-0 flex-col">
           <span className="font-semibold break-words text-text">{name}</span>
           <span className="text-hint break-words text-muted">{role}</span>
-          {email ? <span className="text-hint break-all text-muted">{email}</span> : null}
+          {email ? (
+            <span title={email} className="truncate text-hint text-muted">
+              {email}
+            </span>
+          ) : null}
         </span>
       </button>
       <form action={logout}>

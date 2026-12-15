@@ -1,36 +1,106 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Halou, plateforme web
 
-## Getting Started
+Plateforme Next.js des administrateurs et des collaborateurs de Halou, l'application de collecte vocale en pular, soussou et malinké. Fonctionnalités et identifiants (WEB-xx) : `../docs/fonctionnalites.md`, section 2.
 
-First, run the development server:
+Stack : Next.js 16 (App Router, Cache Components, `proxy.ts`), React 19, Tailwind CSS 4, TypeScript. Client de l'API typé par `openapi-typescript` et `openapi-fetch` à partir du contrat `../api/openapi.json`. Gestionnaire de paquets : **npm** (`package-lock.json` versionné).
+
+## Démarrage
+
+Prérequis : Node.js 22 ou plus, l'API démarrée (voir `../api/README.md`).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci                       # installe les dépendances verrouillées
+cp .env.example .env.local   # valeurs de dev factices, à adapter
+npm run dev                  # plateforme sur http://localhost:3001
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+L'API écoute sur le port 3000 en développement : la plateforme utilise donc le port 3001 (`npm run dev` et `npm run start`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Compte de démonstration : celui créé par le seed de l'API (`ADMIN_EMAIL`, `ADMIN_PASSWORD` dans `../api/.env`).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Variables d'environnement
 
-## Learn More
+Décrites dans `.env.example`. `.env.local` n'est jamais versionné.
 
-To learn more about Next.js, take a look at the following resources:
+| Variable | Rôle |
+|---|---|
+| `API_BASE_URL` | origine de l'API, sans le préfixe `/api/v1` (les chemins du contrat le contiennent déjà). Lue uniquement côté serveur. |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Commandes
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Commande | Effet |
+|---|---|
+| `npm run dev` | serveur de développement (port 3001) |
+| `npm run build` puis `npm run start` | build et lancement de production |
+| `npm run typecheck` | vérification des types (`tsc --noEmit`) |
+| `npx eslint .` | lint sans correction |
+| `npm run api:types` | régénère `src/lib/api/schema.d.ts` depuis `../api/openapi.json` |
 
-## Deploy on Vercel
+`tsc` s'appuie sur les types de routes générés par Next (`PageProps`, `LayoutProps`) : lancer `npm run build` ou `npm run dev` une fois avant `npm run typecheck` sur un clone neuf.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Régénérer les types de l'API
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Après tout changement du contrat côté API (`pnpm openapi:export` dans `../api`) :
+
+```bash
+npm run api:types
+```
+
+puis versionner `src/lib/api/schema.d.ts`. Ce fichier est généré : ne jamais le modifier à la main, et ne jamais redéclarer un type de domaine. On importe les types depuis `components["schemas"]` (par exemple `components["schemas"]["PromptDto"]`).
+
+## Arborescence
+
+```
+src/
+  proxy.ts                      contrôle d'accès optimiste : /admin pour ADMIN, /collaborator pour COLLABORATOR
+  app/
+    layout.tsx                  racine : police, langue fr, métadonnées
+    globals.css                 tokens du design system (@theme Tailwind)
+    page.tsx                    / : redirige vers l'espace du rôle ou vers /login
+    error.tsx, not-found.tsx    erreur et page introuvable, message humain et action
+    login/                      connexion (WEB-01) : page, formulaire, server action
+    admin/                      espace administrateur, navigation latérale
+      page.tsx                  statistiques (WEB-02)
+      missions/                 liste des missions (WEB-03), création et import (formulaires à brancher)
+      export/                   export Hugging Face (WEB-04) ; download/route.ts relaie l'archive de l'API
+      loading.tsx, error.tsx    chargement et erreur de l'espace, la navigation reste visible
+    collaborator/               espace collaborateur, maquette statique (WEB-07)
+  components/
+    ui/                         primitives du design system (Button, TextField, SelectField, Card, EmptyState, Notice, PageHeader, RetryButton)
+    logout-button.tsx           bouton de déconnexion, partagé par les deux espaces
+  lib/
+    api/schema.d.ts             types générés depuis le contrat (ne pas modifier)
+    api/client.ts               client typé, côté serveur uniquement (jeton lu dans le cookie)
+    auth/token.ts               noms des cookies, lecture du rôle dans le JWT (partagé avec proxy.ts)
+    auth/session.ts             compte connecté (rôle, email) pour les server components
+    auth/actions.ts             server action de déconnexion
+    labels.ts                   libellés français des valeurs de l'API (langues, thèmes, statuts...)
+```
+
+## Authentification
+
+- `/login` appelle `POST /api/v1/auth/login` dans une server action, puis enregistre le JWT dans un cookie `halou_token` (httpOnly, `secure` en production, `sameSite=lax`, durée de vie alignée sur l'expiration du JWT) et l'email dans `halou_email`.
+- `proxy.ts` décode le rôle du JWT (sans vérifier la signature) pour rediriger vers `/login` ou vers le bon espace. **L'API reste l'autorité** : elle vérifie le jeton à chaque appel.
+- Toute réponse 401 de l'API renvoie vers `/login?expired=1`, qui invite à se reconnecter.
+- Le JWT ne quitte jamais le serveur : les appels passent par `src/lib/api/client.ts` (importe `server-only`), y compris le téléchargement de l'export, relayé par `app/admin/export/download/route.ts`.
+
+## Conventions
+
+**Où ranger quoi.**
+- Composant propre à une page : à côté de la page, dans son dossier de route (ex. `app/admin/admin-nav.tsx`).
+- Composant utilisé par plusieurs routes : `src/components/`. Primitive visuelle générique pilotée par props : `src/components/ui/`.
+- Accès aux données et logique serveur : `src/lib/`. Un nouvel appel à l'API passe par `callApi` (`src/lib/api/client.ts`), qui distingue « injoignable », « pas encore disponible » (501) et « échec », et renvoie vers la connexion sur un 401.
+- N'ajouter une abstraction qu'à la troisième répétition.
+
+**Tokens.** Couleurs, rayons, ombres et espacements viennent uniquement de `src/app/globals.css`. Les palettes et échelles par défaut de Tailwind sont désactivées : seuls les utilitaires issus des tokens existent.
+- Couleurs sémantiques, en clair et en sombre (`prefers-color-scheme`) : `background`, `surface`, `text`, `muted`, `border`, `border-control`, `primary`, `primary-hover`, `on-primary`, `danger`, `on-danger`, `success`, `focus`. Chaque couple texte et fond respecte WCAG AA (4,5:1 pour le texte, 3:1 pour les bordures de champs et l'anneau de focus).
+- Rayons par rôle : `rounded-control` (boutons, champs), `rounded-card` (cartes, encadrés).
+- Ombres : `shadow-none`, `shadow-sm`, `shadow-md`.
+- Espacements : 0, 1, 2, 3, 4, 6, 8, 10, 12, 16 (multiples de 0,25 rem) et `sidebar`.
+- Pas de couleur, de rayon ou d'espacement en valeur arbitraire (`[...]`) : ajouter un token si besoin.
+
+**Primitives.** Un bloc se délimite par sa bordure, son fond ou son ombre, jamais par les trois. Tout élément interactif garde un focus visible au clavier (`outline-focus`). Un lien qui ressemble à un bouton utilise `buttonClasses({ variant, size })`.
+
+**Textes visibles.** En français, avec le vocabulaire des administrateurs et des collaborateurs. Aucun terme technique à l'écran (liste dans `../docs/ORCHESTRATOR.md`, sections 1 et 14). Chaque appel réseau affiche un message humain avec une action (réessayer, revenir, se reconnecter) ; chaque liste vide explique quoi faire. Jamais de tiret cadratin ni demi-cadratin.
+
+**Code.** Identifiants et commentaires en anglais. Une fonctionnalité pas encore branchée porte un commentaire `// TODO(<ID>): ...` avec l'identifiant de `../docs/fonctionnalites.md`.

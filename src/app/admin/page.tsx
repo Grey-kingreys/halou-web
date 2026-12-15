@@ -48,7 +48,7 @@ function bucketLabel(dimension: Dimension, bucket: Bucket) {
 function DimensionFilter({ active }: { active: Dimension }) {
   return (
     <nav aria-label="Répartition des chiffres" className="flex flex-wrap items-center gap-2">
-      <span className="text-sm font-semibold text-muted">Répartition par</span>
+      <span className="text-hint font-semibold text-muted">Répartition par</span>
       {dimensions.map((dimension) => {
         const isActive = dimension.key === active.key;
         return (
@@ -72,8 +72,8 @@ function DimensionFilter({ active }: { active: Dimension }) {
 function Figure({ label, value }: { label: string; value: string }) {
   return (
     <Card className="flex flex-col gap-1">
-      <p className="text-sm text-muted">{label}</p>
-      <p className="text-3xl font-semibold text-text">{value}</p>
+      <p className="text-hint text-muted">{label}</p>
+      <p className="text-stat font-semibold text-text">{value}</p>
     </Card>
   );
 }
@@ -116,7 +116,7 @@ function StatsFigures({ stats, dimension }: { stats: Stats; dimension: Dimension
               Répartition par {dimension.label.toLowerCase()}
             </caption>
             <thead>
-              <tr className="border-b border-border text-sm text-muted">
+              <tr className="border-b border-border text-hint text-muted">
                 <th scope="col" className="py-2 font-semibold">
                   {dimension.label}
                 </th>
@@ -184,7 +184,7 @@ async function StatsView({ searchParams }: { searchParams: PageProps<"/admin">["
 
 export default function StatsPage({ searchParams }: PageProps<"/admin">) {
   return (
-    <main className="flex flex-col gap-8 p-6 md:p-8">
+    <main className="flex flex-col gap-8 p-page">
       <PageHeader
         title="Statistiques"
         description="Heures de voix collectées et validées, par langue, région, genre et âge."

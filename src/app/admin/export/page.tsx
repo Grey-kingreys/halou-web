@@ -64,7 +64,7 @@ async function DownloadProblem({
 
 export default function ExportPage({ searchParams }: PageProps<"/admin/export">) {
   return (
-    <main className="flex flex-col gap-8 p-6 md:p-8">
+    <main className="flex flex-col gap-8 p-page">
       <PageHeader
         title="Export Hugging Face"
         description="Téléchargez les enregistrements validés, prêts à être publiés sur Hugging Face."
@@ -72,9 +72,9 @@ export default function ExportPage({ searchParams }: PageProps<"/admin/export">)
       <Suspense fallback={null}>
         <DownloadProblem searchParams={searchParams} />
       </Suspense>
-      <div className="grid max-w-4xl gap-6 lg:grid-cols-2">
+      <div className="grid max-w-content gap-6 lg:grid-cols-2">
         <Card className="flex flex-col gap-3">
-          <h2 className="text-lg font-semibold">Ce que contient l’archive</h2>
+          <h2 className="text-heading font-semibold">Ce que contient l’archive</h2>
           <ul className="flex list-disc flex-col gap-2 pl-6 text-text">
             <li>Un fichier .zip à enregistrer sur votre ordinateur.</li>
             <li>

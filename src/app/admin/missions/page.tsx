@@ -39,12 +39,12 @@ function MissionItem({ mission }: { mission: Mission }) {
         <p className="font-semibold text-text">
           {mission.type === "TEXT" && mission.text ? mission.text : "Image à décrire"}
         </p>
-        <p className="text-sm text-muted">
+        <p className="text-hint text-muted">
           {themeLabels[mission.theme]} · {promptStatusLabels[mission.status]} ·{" "}
           {mission.quotaPerLanguage} voix par langue
         </p>
       </div>
-      <ul className="flex flex-wrap gap-4 text-sm text-text" aria-label="Voix reçues par langue">
+      <ul className="flex flex-wrap gap-4 text-hint text-text" aria-label="Voix reçues par langue">
         {languages.map((language) => {
           const count =
             mission.progress.find((p) => p.language === language)?.count ?? 0;
@@ -108,7 +108,7 @@ async function MissionList() {
 
 export default function MissionsPage() {
   return (
-    <main className="flex flex-col gap-8 p-6 md:p-8">
+    <main className="flex flex-col gap-8 p-page">
       <PageHeader
         title="Missions"
         description="Les phrases et images que les contributeurs disent dans leur langue, avec le nombre de voix visé pour chaque langue."

@@ -55,7 +55,7 @@ src/
   proxy.ts                      contrôle d'accès optimiste : /admin pour ADMIN, /collaborator pour COLLABORATOR
   app/
     layout.tsx                  racine : police, langue fr, métadonnées
-    globals.css                 tokens du design system (@theme Tailwind)
+    globals.css                 importe les fichiers de src/theme/
     page.tsx                    / : redirige vers l'espace du rôle ou vers /login
     error.tsx, not-found.tsx    erreur et page introuvable, message humain et action
     login/                      connexion (WEB-01) : page, formulaire, server action
@@ -68,6 +68,11 @@ src/
   components/
     ui/                         primitives du design system (Button, TextField, SelectField, Card, EmptyState, Notice, PageHeader, RetryButton)
     logout-button.tsx           bouton de déconnexion, partagé par les deux espaces
+  config/
+    env.ts                      variables d'environnement serveur validées au chargement
+    navigation.ts               entrées de la navigation admin
+    app.ts                      nom de l'application
+  theme/                        couleurs, tailles par classe d'écran, lien avec Tailwind (README.md dedans)
   lib/
     api/schema.d.ts             types générés depuis le contrat (ne pas modifier)
     api/client.ts               client typé, côté serveur uniquement (jeton lu dans le cookie)
@@ -84,7 +89,13 @@ src/
 - Toute réponse 401 de l'API renvoie vers `/login?expired=1`, qui invite à se reconnecter.
 - Le JWT ne quitte jamais le serveur : les appels passent par `src/lib/api/client.ts` (importe `server-only`), y compris le téléchargement de l'export, relayé par `app/admin/export/download/route.ts`.
 
+## Thème et configuration
+
+- **Thème** (`src/theme/`) : couleurs (`colors.css`), tailles qui changent selon l'écran (`sizes.css`, une valeur par classe d'écran : téléphone, tablette, bureau, grand écran) et lien avec les classes Tailwind (`tailwind.css`). Pour changer une couleur, une taille ou une classe d'écran, voir `src/theme/README.md`. Cette plateforme a son propre thème, indépendant de celui de l'application des contributeurs.
+- **Configuration** (`src/config/`) : `env.ts` lit et valide `API_BASE_URL` au chargement (message clair si elle manque, plus de valeur par défaut : copier `.env.example` en `.env.local` avant `npm run dev` ou `npm run build`), `navigation.ts` liste les entrées de la navigation admin, `app.ts` porte le nom de l'application. Le port et les noms de cookies restent où ils sont.
+
 ## Conventions
+
 
 **Où ranger quoi.**
 - Composant propre à une page : à côté de la page, dans son dossier de route (ex. `app/admin/admin-nav.tsx`).
@@ -92,11 +103,12 @@ src/
 - Accès aux données et logique serveur : `src/lib/`. Un nouvel appel à l'API passe par `callApi` (`src/lib/api/client.ts`), qui distingue « injoignable », « pas encore disponible » (501) et « échec », et renvoie vers la connexion sur un 401.
 - N'ajouter une abstraction qu'à la troisième répétition.
 
-**Tokens.** Couleurs, rayons, ombres et espacements viennent uniquement de `src/app/globals.css`. Les palettes et échelles par défaut de Tailwind sont désactivées : seuls les utilitaires issus des tokens existent.
+**Tokens.** Couleurs, rayons, ombres et espacements viennent uniquement de `src/theme/` (voir `src/theme/README.md`). Les palettes et échelles par défaut de Tailwind sont désactivées : seuls les utilitaires issus des tokens existent.
 - Couleurs sémantiques, en clair et en sombre (`prefers-color-scheme`) : `background`, `surface`, `text`, `muted`, `border`, `border-control`, `primary`, `primary-hover`, `on-primary`, `danger`, `on-danger`, `success`, `focus`. Chaque couple texte et fond respecte WCAG AA (4,5:1 pour le texte, 3:1 pour les bordures de champs et l'anneau de focus).
 - Rayons par rôle : `rounded-control` (boutons, champs), `rounded-card` (cartes, encadrés).
 - Ombres : `shadow-none`, `shadow-sm`, `shadow-md`.
-- Espacements : 0, 1, 2, 3, 4, 6, 8, 10, 12, 16 (multiples de 0,25 rem) et `sidebar`.
+- Espacements : 0, 1, 2, 3, 4, 6, 8, 10, 12, 16 (multiples de 0,25 rem).
+- Tailles qui suivent l'écran (téléphone, tablette, bureau, grand écran) : `text-hint`, `text-body`, `text-heading`, `text-title`, `text-stat`, `h-control`, `h-control-sm`, `p-page`, `w-sidebar`, `max-w-content`, `max-w-form`.
 - Pas de couleur, de rayon ou d'espacement en valeur arbitraire (`[...]`) : ajouter un token si besoin.
 
 **Primitives.** Un bloc se délimite par sa bordure, son fond ou son ombre, jamais par les trois. Tout élément interactif garde un focus visible au clavier (`outline-focus`). Un lien qui ressemble à un bouton utilise `buttonClasses({ variant, size })`.

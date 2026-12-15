@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 // TODO(WEB-03): wire the form to POST /prompts/import/sentences (multipart).
 export default function ImportMissionsPage() {
   return (
-    <main className="flex flex-col gap-8 p-6 md:p-8">
+    <main className="flex flex-col gap-8 p-page">
       <PageHeader
         title="Importer des phrases"
         description="Ajoutez d’un coup une liste de phrases : chaque phrase devient une mission."
@@ -21,7 +21,7 @@ export default function ImportMissionsPage() {
       <Notice tone="info" title="Bientôt disponible">
         L’import de phrases depuis cette page arrive prochainement.
       </Notice>
-      <Card className="max-w-2xl">
+      <Card className="max-w-form">
         <form className="flex flex-col gap-4">
           <TextField
             name="file"

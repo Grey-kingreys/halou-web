@@ -19,7 +19,7 @@ const themeOptions = Object.entries(themeLabels).map(([value, label]) => ({
 // TODO(WEB-03): wire the form to POST /prompts with a server action.
 export default function NewMissionPage() {
   return (
-    <main className="flex flex-col gap-8 p-6 md:p-8">
+    <main className="flex flex-col gap-8 p-page">
       <PageHeader
         title="Créer une mission"
         description="Une mission est une phrase en français que les contributeurs disent dans leur langue."
@@ -27,7 +27,7 @@ export default function NewMissionPage() {
       <Notice tone="info" title="Bientôt disponible">
         La création de missions depuis cette page arrive prochainement.
       </Notice>
-      <Card className="max-w-2xl">
+      <Card className="max-w-form">
         <form className="flex flex-col gap-4">
           <TextField
             name="text"

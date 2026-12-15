@@ -5,7 +5,7 @@ import type {
 } from "react";
 
 const controlClasses =
-  "w-full rounded-control border border-border-control bg-surface px-3 text-base text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-danger";
+  "w-full rounded-control border border-border-control bg-surface px-3 text-body text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-danger";
 
 type FieldFrameProps = {
   id: string;
@@ -18,17 +18,17 @@ type FieldFrameProps = {
 function FieldFrame({ id, label, hint, error, children }: FieldFrameProps) {
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="text-sm font-semibold text-text">
+      <label htmlFor={id} className="text-hint font-semibold text-text">
         {label}
       </label>
       {children}
       {hint && !error ? (
-        <p id={`${id}-hint`} className="text-sm text-muted">
+        <p id={`${id}-hint`} className="text-hint text-muted">
           {hint}
         </p>
       ) : null}
       {error ? (
-        <p id={`${id}-error`} className="text-sm font-semibold text-danger">
+        <p id={`${id}-error`} className="text-hint font-semibold text-danger">
           {error}
         </p>
       ) : null}
@@ -59,7 +59,7 @@ export function TextField({ name, label, hint, error, ...props }: TextFieldProps
         name={name}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, hint, error)}
-        className={`${controlClasses} ${props.type === "file" ? "py-2" : "h-10"}`}
+        className={`${controlClasses} ${props.type === "file" ? "py-2" : "h-control"}`}
         {...props}
       />
     </FieldFrame>
@@ -91,7 +91,7 @@ export function SelectField({
         name={name}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, hint, error)}
-        className={`${controlClasses} h-10`}
+        className={`${controlClasses} h-control`}
         {...props}
       >
         {options.map((option) => (

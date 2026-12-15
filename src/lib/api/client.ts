@@ -2,11 +2,11 @@ import "server-only";
 import createClient, { type Client } from "openapi-fetch";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { env } from "@/config/env";
 import { TOKEN_COOKIE } from "@/lib/auth/token";
 import type { paths } from "./schema";
 
-/** Origin of the API, without the /api/v1 prefix (paths already carry it). */
-const baseUrl = process.env.API_BASE_URL ?? "http://localhost:3000";
+const baseUrl = env.API_BASE_URL;
 
 export type ApiClient = Client<paths>;
 

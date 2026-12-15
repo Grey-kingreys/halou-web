@@ -13,8 +13,8 @@ const variants: Record<ButtonVariant, string> = {
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: "h-8 px-3 text-sm",
-  md: "h-10 px-4 text-base",
+  sm: "h-control-sm px-3 text-hint",
+  md: "h-control px-4 text-body",
 };
 
 /** Classes of a button, also applied to links that look like buttons. */

@@ -16,8 +16,8 @@ export default function RootError({
   }, [error]);
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-4 p-6">
-      <h1 className="text-2xl font-semibold">Un problème est survenu</h1>
+    <main className="mx-auto flex w-full max-w-form flex-1 flex-col justify-center gap-4 p-page">
+      <h1 className="text-title font-semibold">Un problème est survenu</h1>
       <p className="text-muted">
         La page n’a pas pu s’afficher. Réessayez dans un instant. Si le
         problème continue, vérifiez votre connexion internet.

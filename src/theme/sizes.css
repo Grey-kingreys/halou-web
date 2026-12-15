@@ -1,0 +1,86 @@
+/*
+ * Sizes that depend on the screen, defined once per screen class.
+ * The first block is the phone (default), each media query below redefines
+ * every size for a wider screen class. Components never set these sizes
+ * themselves: they use the utilities mapped in tailwind.css.
+ *
+ * Screen classes (viewport width):
+ *   phone        below 768px
+ *   tablet       from 768px
+ *   desktop      from 1024px
+ *   large screen from 1536px
+ */
+
+/* Phone. */
+:root {
+  --kk-text-hint: 0.875rem;
+  --kk-text-body: 1rem;
+  --kk-text-heading: 1.125rem;
+  --kk-text-title: 1.5rem;
+  --kk-text-stat: 1.875rem;
+
+  --kk-touch-min: 2.5rem;
+  --kk-touch-compact: 2rem;
+
+  --kk-space-page: 1.5rem;
+  --kk-size-sidebar: 15rem;
+  --kk-size-content: 56rem;
+  --kk-size-form: 28rem;
+}
+
+/* Tablet. */
+@media (min-width: 768px) {
+  :root {
+    --kk-text-hint: 0.875rem;
+    --kk-text-body: 1rem;
+    --kk-text-heading: 1.125rem;
+    --kk-text-title: 1.5rem;
+    --kk-text-stat: 1.875rem;
+
+    --kk-touch-min: 2.5rem;
+    --kk-touch-compact: 2rem;
+
+    --kk-space-page: 2rem;
+    --kk-size-sidebar: 15rem;
+    --kk-size-content: 56rem;
+    --kk-size-form: 36rem;
+  }
+}
+
+/* Desktop. */
+@media (min-width: 1024px) {
+  :root {
+    --kk-text-hint: 0.875rem;
+    --kk-text-body: 1rem;
+    --kk-text-heading: 1.125rem;
+    --kk-text-title: 1.5rem;
+    --kk-text-stat: 1.875rem;
+
+    --kk-touch-min: 2.5rem;
+    --kk-touch-compact: 2rem;
+
+    --kk-space-page: 2rem;
+    --kk-size-sidebar: 15rem;
+    --kk-size-content: 56rem;
+    --kk-size-form: 42rem;
+  }
+}
+
+/* Large screen. */
+@media (min-width: 1536px) {
+  :root {
+    --kk-text-hint: 1rem;
+    --kk-text-body: 1.125rem;
+    --kk-text-heading: 1.25rem;
+    --kk-text-title: 1.75rem;
+    --kk-text-stat: 2.25rem;
+
+    --kk-touch-min: 2.75rem;
+    --kk-touch-compact: 2.25rem;
+
+    --kk-space-page: 2.5rem;
+    --kk-size-sidebar: 17rem;
+    --kk-size-content: 64rem;
+    --kk-size-form: 42rem;
+  }
+}

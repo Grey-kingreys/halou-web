@@ -1,0 +1,41 @@
+/*
+ * Semantic colors, light then dark. Each "on-*" color is the text drawn on
+ * top of the matching fill. Every text and background pair meets WCAG AA
+ * (4.5:1 for text, 3:1 for field borders and the focus ring).
+ */
+
+:root {
+  --kk-background: #f6f3ec;
+  --kk-surface: #ffffff;
+  --kk-text: #1d1b16;
+  --kk-text-muted: #5e594f;
+  --kk-border: #e2ddd1;
+  --kk-border-control: #8c8577;
+  --kk-primary: #9c3d1a;
+  --kk-primary-hover: #7f3014;
+  --kk-on-primary: #ffffff;
+  --kk-danger: #b42318;
+  --kk-on-danger: #ffffff;
+  --kk-success: #1e6b43;
+  --kk-focus: #9c3d1a;
+  --kk-shadow-color: 29 27 22;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --kk-background: #151411;
+    --kk-surface: #201e1a;
+    --kk-text: #eeeae1;
+    --kk-text-muted: #aba597;
+    --kk-border: #34312b;
+    --kk-border-control: #7a7466;
+    --kk-primary: #f0956c;
+    --kk-primary-hover: #f5ae8d;
+    --kk-on-primary: #1d1b16;
+    --kk-danger: #f7867a;
+    --kk-on-danger: #1d1b16;
+    --kk-success: #6ccb95;
+    --kk-focus: #f0956c;
+    --kk-shadow-color: 0 0 0;
+  }
+}

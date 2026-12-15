@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
     "Content-Type": result.response.headers.get("Content-Type") ?? "application/zip",
     "Content-Disposition":
       result.response.headers.get("Content-Disposition") ??
-      'attachment; filename="halou-export.zip"',
+      'attachment; filename="kumakaan-export.zip"',
   });
   return new Response(result.data, { headers });
 }

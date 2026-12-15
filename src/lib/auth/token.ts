@@ -8,8 +8,8 @@ import type { components } from "@/lib/api/schema";
 
 export type WebRole = components["schemas"]["AdminRole"];
 
-export const TOKEN_COOKIE = "halou_token";
-export const EMAIL_COOKIE = "halou_email";
+export const TOKEN_COOKIE = "kumakaan_token";
+export const EMAIL_COOKIE = "kumakaan_email";
 
 export type TokenClaims = {
   role: WebRole;

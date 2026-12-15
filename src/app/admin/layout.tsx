@@ -14,7 +14,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
     <div className="flex flex-1 flex-col md:flex-row">
       <aside className="flex flex-col gap-6 border-b border-border p-4 md:w-sidebar md:shrink-0 md:border-r md:border-b-0 md:p-6">
         <div className="flex flex-col gap-1">
-          <p className="text-lg font-semibold text-primary">Halou</p>
+          <p className="text-lg font-semibold text-primary">Kumakaan</p>
           <p className="text-sm text-muted">Administration</p>
         </div>
         <AdminNav />

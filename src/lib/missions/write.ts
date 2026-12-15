@@ -47,6 +47,7 @@ function messageForMissing(missing: string[]): string | null {
   if (word && sentence) return "Ajoutez le mot et la phrase en français avant de publier.";
   if (word) return "Ajoutez le mot en français avant de publier.";
   if (sentence) return "Ajoutez la phrase en français avant de publier.";
+  if (missing.includes("nameAudio")) return "Ajoutez l’audio du nom de la langue avant de l’activer.";
   if (missing.includes("audioUrl")) return "Ajoutez la consigne audio avant de publier.";
   if (missing.includes("imageUrl")) return "Ajoutez l’image avant de publier.";
   return null;

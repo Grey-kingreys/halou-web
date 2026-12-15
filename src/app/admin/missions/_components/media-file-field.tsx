@@ -16,6 +16,8 @@ type MediaFileFieldProps = {
   recordable?: boolean;
   /** Message coming back from the server for this field. */
   error?: string;
+  /** Name given to the sound preview for screen readers. */
+  previewLabel?: string;
 };
 
 function extensionOf(mimeType: string): string {
@@ -36,6 +38,7 @@ export function MediaFileField({
   kind,
   recordable = false,
   error,
+  previewLabel = "Écouter la consigne choisie",
 }: MediaFileFieldProps) {
   const id = useId();
   const recorder = useRef<MediaRecorder | null>(null);
@@ -148,7 +151,7 @@ export function MediaFileField({
         <MissionImage src={previewUrl} alt="Aperçu de l’image choisie" size="full" />
       ) : null}
       {previewUrl && kind === "audio" ? (
-        <audio controls src={previewUrl} aria-label="Écouter la consigne choisie" className="w-full max-w-form" />
+        <audio controls src={previewUrl} aria-label={previewLabel} className="w-full max-w-form" />
       ) : null}
     </div>
   );

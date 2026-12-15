@@ -55,7 +55,7 @@ function VoiceRow({
 }) {
   const title = mission?.title ?? "Mission supprimée";
   return (
-    <li className="flex flex-col gap-4 border-b border-border py-4 last:border-b-0 md:flex-row md:items-center">
+    <li className="flex flex-col gap-4 border-b border-border py-4 last:border-b-0 xl:flex-row xl:items-center">
       <MissionImage src={mission?.imageUrl ?? null} alt={`Image de la mission « ${title} »`} size="thumb" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <Link
@@ -68,10 +68,10 @@ function VoiceRow({
           {languageName} · {formatDuration(voice.durationMs)} · reçue le {formatDate(voice.receivedAt)}
         </p>
       </div>
-      <p className="text-hint text-text md:w-40 md:shrink-0">
+      <p className="text-hint text-text xl:w-40 xl:shrink-0">
         {counts.format(voice.votesYes)} oui, {counts.format(voice.votesNo)} non
       </p>
-      <div className="md:w-44 md:shrink-0">
+      <div className="xl:w-44 xl:shrink-0">
         <VoiceStatusBadge status={voice.status} />
       </div>
     </li>
@@ -89,8 +89,8 @@ function Filters({
 }) {
   const active = filters.status || filters.language || filters.mission;
   return (
-    <form method="get" className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-end">
-      <div className="md:w-56">
+    <form method="get" className="flex flex-wrap items-end gap-4">
+      <div className="w-full md:w-56">
         <SelectField
           name="status"
           label="État"
@@ -98,7 +98,7 @@ function Filters({
           options={[{ value: "", label: "Tous les états" }, ...voiceStatusFilters]}
         />
       </div>
-      <div className="md:w-56">
+      <div className="w-full md:w-56">
         <SelectField
           name="language"
           label="Langue"
@@ -109,7 +109,7 @@ function Filters({
           ]}
         />
       </div>
-      <div className="md:w-64">
+      <div className="w-full md:w-64">
         <SelectField
           name="mission"
           label="Mission"

@@ -1,27 +1,35 @@
 import { APP_NAME } from "@/config/app";
 
-// Heights of the five bars of the mark, with the color of each one.
-const bars = [
-  { height: "h-2", color: "bg-danger" },
-  { height: "h-4", color: "bg-warning" },
-  { height: "h-3", color: "bg-on-primary" },
-  { height: "h-4", color: "bg-warning" },
-  { height: "h-2", color: "bg-green-light" },
-] as const;
-
-/** Brand mark (decorative) next to the app name. */
+/** Official mark (the microphone of the logo, on its own white square) next to the app name. */
 export function BrandLogo() {
   return (
     <div className="flex items-center gap-3">
-      <span
-        aria-hidden="true"
-        className="flex h-10 w-10 shrink-0 items-center justify-center gap-1 rounded-control bg-primary"
-      >
-        {bars.map((bar, index) => (
-          <span key={index} className={`w-1 rounded-pill ${bar.height} ${bar.color}`} />
-        ))}
-      </span>
+      {/* Static file of the official logo: Next's image optimizer is not needed for a 32px mark. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/koumakaan-mark.png"
+        alt=""
+        width={40}
+        height={40}
+        className="size-10 shrink-0 rounded-control"
+      />
       <span className="text-heading font-bold text-text">{APP_NAME}</span>
+    </div>
+  );
+}
+
+/** Full official logo, always on white so it reads in light and dark. */
+export function BrandLogoFull({ className }: { className?: string }) {
+  return (
+    <div className={`rounded-card bg-white p-4 ${className ?? ""}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/koumakaan-logo-wide.png"
+        alt={APP_NAME}
+        width={905}
+        height={430}
+        className="h-auto w-full"
+      />
     </div>
   );
 }

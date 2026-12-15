@@ -24,14 +24,14 @@ export default function CollaboratorPage() {
           <Card className="flex flex-col gap-2">
             <h2 className="text-heading font-bold">Écouter des échantillons</h2>
             <p className="text-muted">
-              Écoutez des enregistrements validés en pular, soussou et malinké
+              Écoutez des enregistrements validés dans les langues collectées
               pour juger de leur qualité.
             </p>
           </Card>
           <Card className="flex flex-col gap-2">
             <h2 className="text-heading font-bold">Lancer une campagne</h2>
             <p className="text-muted">
-              Commandez une collecte ciblée, par exemple « 50 heures de soussou
+              Commandez une collecte ciblée, par exemple « 50 heures dans une langue
               sur la santé ». Votre budget finance les récompenses des
               contributeurs.
             </p>

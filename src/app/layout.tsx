@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     template: `%s | ${APP_NAME}`,
   },
   description:
-    "Plateforme Koumakaan : suivi de la collecte de voix en pular, soussou et malinké, gestion des missions et export des enregistrements validés.",
+    "Plateforme Koumakaan : suivi de la collecte de voix dans les langues du pays, gestion des missions et export des enregistrements validés.",
 };
 
 // Light unless the user chose dark: the cookie is read on the server so the first paint is right.

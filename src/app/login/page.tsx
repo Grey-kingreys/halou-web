@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { BrandLogo } from "@/components/brand-logo";
-import { BrandWaves } from "@/components/brand-waves";
+import { BrandLogo, BrandLogoFull } from "@/components/brand-logo";
 import { Card } from "@/components/ui/card";
 import { Notice } from "@/components/ui/notice";
 import { LoginForm } from "./login-form";
@@ -29,15 +28,12 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
     <main className="grid flex-1 lg:grid-cols-2">
       <section
         aria-label="Présentation"
-        className="hidden flex-col justify-between gap-12 overflow-hidden bg-tint p-12 lg:flex"
+        className="hidden flex-col items-center justify-center gap-6 border-r border-border bg-surface p-12 lg:flex"
       >
-        <BrandLogo />
-        <div className="flex flex-col gap-6">
-          <p className="max-w-form text-stat font-bold text-text">
-            Les voix de Guinée, validées par vous.
-          </p>
-          <BrandWaves className="h-auto w-full" />
-        </div>
+        <BrandLogoFull className="w-full max-w-form" />
+        <p className="max-w-form text-center text-heading font-semibold text-text">
+          Les voix de Guinée, validées par vous.
+        </p>
       </section>
       <div className="flex items-center justify-center p-page">
         <div className="flex w-full max-w-login flex-col gap-6">

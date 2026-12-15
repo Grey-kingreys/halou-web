@@ -19,6 +19,7 @@
   --color-on-primary: var(--kk-on-primary);
   --color-brand: var(--kk-brand-text);
   --color-green-light: var(--kk-green-light);
+  --color-green-highlight: var(--kk-green-highlight);
   --color-nav: var(--kk-nav-text);
   --color-danger: var(--kk-danger);
   --color-on-danger: var(--kk-on-danger);
@@ -31,7 +32,7 @@
   --color-success-soft: var(--kk-success-soft);
   --color-gold: var(--kk-gold);
   --color-on-gold: var(--kk-on-gold);
-  --color-gold-light: var(--kk-gold-light);
+  --color-gold-wave: var(--kk-gold-wave);
   --color-gold-bar: var(--kk-gold-bar);
   --color-gold-text: var(--kk-gold-text);
   --color-gold-soft: var(--kk-gold-soft);
@@ -73,6 +74,13 @@
   --spacing-12: 3rem;
   --spacing-16: 4rem;
   --spacing-20: 5rem;
+  --spacing-32: 8rem;
+  --spacing-40: 10rem;
+  --spacing-44: 11rem;
+  --spacing-48: 12rem;
+  --spacing-56: 14rem;
+  --spacing-64: 16rem;
+  --spacing-72: 18rem;
 
   /* Sizes that follow the screen class (see sizes.css). */
   --spacing-control: var(--kk-touch-min);

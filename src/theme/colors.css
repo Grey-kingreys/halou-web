@@ -1,10 +1,15 @@
 /*
- * Semantic colors of the Koumakaan brand, light then dark. Solid fills only,
- * no color blends. The page is white: the brand colors are accents (buttons,
- * active menu item, bars, badges), never large areas. Fill colors and text
- * colors are separate tokens: a green that works as a button fill does not
- * always read as text on a dark background. Each "on-*" color is the text
- * drawn on top of the matching fill.
+ * Semantic colors of the Koumakaan brand (official palette, decision D54),
+ * light then dark. Solid fills only, no color blends. The page is white: the
+ * brand colors are accents (buttons, active menu item, bars, badges), never
+ * large areas. Fill colors and text colors are separate tokens: a green that
+ * works as a button fill does not always read as text on a dark background.
+ * Each "on-*" color is the text drawn on top of the matching fill. Text on
+ * yellow, orange and light green is always dark, never white.
+ *
+ * Official palette: dark green #0B6B12 (hover #02500F), light green #229C17
+ * (highlights #29AD20), gold #FECF06, wave yellow #FEC305, orange #FDA604
+ * (#FD9F03), white #FFFFFF. Red only for errors and destructive states.
  *
  * Light is the default, whatever the system setting says. Dark applies only
  * when <html data-theme="dark"> is set (cookie kk_theme, see lib/theme.ts).
@@ -19,78 +24,79 @@
   --kk-background: #ffffff;
   --kk-surface: #ffffff;
   /* Side menu, table headers, quiet areas. */
-  --kk-surface-muted: #f7f9f8;
+  --kk-surface-muted: #f6f8f6;
   /* Light green tint of the brand panel and of highlighted blocks. */
-  --kk-tint: #eef5f1;
-  --kk-text: #052a1c;
-  --kk-text-muted: #4a5d54;
-  --kk-border: #e4ede7;
-  --kk-border-control: #6b8377;
+  --kk-tint: #edf6ed;
+  --kk-text: #0c1f0e;
+  --kk-text-muted: #4b5d4d;
+  --kk-border: #e0e8e0;
+  --kk-border-control: #6f8671;
   --kk-focus: var(--kk-text);
   --kk-nav-text: var(--kk-text);
 
-  /* Brand green: fill of buttons and active navigation, white text on it. */
-  --kk-primary: #0c5a3b;
-  --kk-primary-hover: #08472e;
+  /* Dark green: fill of the main button, white text on it. */
+  --kk-primary: #0b6b12;
+  --kk-primary-hover: #02500f;
   --kk-on-primary: #ffffff;
-  /* Brand green as text on the page. */
-  --kk-brand-text: #0c5a3b;
-  /* Light green for charts and active elements (white text on it is forbidden). */
-  --kk-green-light: #1a9a64;
+  /* Dark green as text on the page. */
+  --kk-brand-text: #0b6b12;
+  /* Light green for charts and highlights (white text on it is forbidden). */
+  --kk-green-light: #229c17;
+  --kk-green-highlight: #29ad20;
 
-  /* States. */
-  --kk-danger: #ce1126;
+  /* States. Red is only for errors and destructive actions. */
+  --kk-danger: #c4101f;
   --kk-on-danger: #ffffff;
   --kk-danger-soft: #fce9eb;
-  --kk-warning: #e5a500;
-  --kk-on-warning: #052a1c;
-  --kk-success: #009460;
-  --kk-on-success: #02140d;
-  --kk-success-text: #127a50;
-  --kk-success-soft: #e3f3ea;
+  --kk-warning: #fda604;
+  --kk-on-warning: #0c1f0e;
+  --kk-success: #229c17;
+  --kk-on-success: #0c1f0e;
+  --kk-success-text: #0b6b12;
+  --kk-success-soft: #e4f4e2;
 
-  /* Gold: icons, badges, progress. Never white text on gold. */
-  --kk-gold: #d9a441;
-  --kk-on-gold: #052a1c;
-  --kk-gold-light: #f6d27a;
-  /* Gold for bars and strokes on a light background. */
-  --kk-gold-bar: #9e6e1c;
-  --kk-gold-text: #7a5414;
-  --kk-gold-soft: #fdf3da;
+  /* Gold, wave yellow and orange: badges, progress, accents. Never white text on them. */
+  --kk-gold: #fecf06;
+  --kk-on-gold: #0c1f0e;
+  --kk-gold-wave: #fec305;
+  /* Gold fill of progress bars; the track carries the 3:1 outline. */
+  --kk-gold-bar: #fecf06;
+  --kk-gold-text: #6b4e00;
+  --kk-gold-soft: #fff6cc;
 
   /* Quiet fill for neutral badges and hovered rows. */
-  --kk-neutral-soft: #e4ede7;
+  --kk-neutral-soft: #e3eae3;
 }
 
 /* Dark mode, only on explicit choice. Neutral green-black backgrounds. */
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --kk-background: #0b1210;
-  --kk-surface: #111b17;
-  --kk-surface-muted: #0e1613;
-  --kk-tint: #12201a;
-  --kk-text: #e9f1ed;
-  --kk-text-muted: #a2b6ac;
-  --kk-border: #22332b;
-  --kk-border-control: #6d8a7b;
-  --kk-nav-text: #d4e3db;
+  --kk-background: #0b120c;
+  --kk-surface: #121b13;
+  --kk-surface-muted: #0e160f;
+  --kk-tint: #15231a;
+  --kk-text: #e8f1e9;
+  --kk-text-muted: #a3b8a5;
+  --kk-border: #223324;
+  --kk-border-control: #6f8f72;
+  --kk-nav-text: #d6e5d7;
 
   /* A slightly lighter green fill keeps white text at 4.5:1 and the fill visible. */
-  --kk-primary: #178055;
-  --kk-primary-hover: #126b47;
-  --kk-brand-text: #4cc590;
-  --kk-green-light: #36b57d;
+  --kk-primary: #1a8722;
+  --kk-primary-hover: #157019;
+  --kk-brand-text: #5ed36a;
+  --kk-green-light: #3db535;
+  --kk-green-highlight: #4cc444;
 
   --kk-danger: #ff9aa6;
-  --kk-on-danger: #0b1210;
+  --kk-on-danger: #0b120c;
   --kk-danger-soft: #3a1a22;
-  --kk-success-text: #7fd9ae;
-  --kk-success-soft: #113626;
+  --kk-success-text: #7fdc86;
+  --kk-success-soft: #133a17;
 
-  --kk-gold-bar: #c38f28;
-  --kk-gold-text: #f6d27a;
-  --kk-gold-soft: #33290f;
+  --kk-gold-text: #fed95a;
+  --kk-gold-soft: #33290a;
 
-  --kk-neutral-soft: #1f2f27;
+  --kk-neutral-soft: #1f2f21;
 }

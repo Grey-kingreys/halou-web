@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 function LanguageRow({ language }: { language: AdminLanguage }) {
   return (
-    <li className="flex flex-col gap-4 border-b border-border py-4 last:border-b-0 md:flex-row md:items-center">
+    <li className="flex flex-col gap-4 border-b border-border py-4 last:border-b-0 xl:flex-row xl:items-center">
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <Link
           href={`/admin/langues/${language.code}`}
@@ -29,7 +29,7 @@ function LanguageRow({ language }: { language: AdminLanguage }) {
           {language.nativeName} · code « {language.code} »
         </p>
       </div>
-      <div className="md:w-72 md:shrink-0">
+      <div className="xl:w-72 xl:shrink-0">
         {language.nameAudioUrl ? (
           <audio
             controls
@@ -42,7 +42,7 @@ function LanguageRow({ language }: { language: AdminLanguage }) {
           <p className="font-semibold text-danger">Audio du nom manquant</p>
         )}
       </div>
-      <div className="md:w-32 md:shrink-0">
+      <div className="xl:w-32 xl:shrink-0">
         <LanguageStatusBadge active={language.isActive} />
       </div>
     </li>

@@ -54,7 +54,7 @@ function MissionRow({
 }) {
   const { done, missing } = audioCoverage(mission, languages);
   return (
-    <li className="flex flex-col gap-4 border-b border-border py-4 last:border-b-0 md:flex-row md:items-center">
+    <li className="flex flex-col gap-4 border-b border-border py-4 last:border-b-0 xl:flex-row xl:items-center">
       <MissionImage src={mission.imageUrl} alt={`Image de la mission « ${mission.title} »`} size="thumb" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <Link
@@ -75,7 +75,7 @@ function MissionRow({
             : null}
         </p>
       </div>
-      <div className="flex flex-col gap-2 md:w-48 md:shrink-0">
+      <div className="flex flex-col gap-2 xl:w-48 xl:shrink-0">
         <p className="text-hint text-text">
           {counts.format(mission.validated)} voix validées sur {counts.format(mission.target)} souhaitées
         </p>
@@ -85,7 +85,7 @@ function MissionRow({
           label={`Voix validées pour la mission « ${mission.title} »`}
         />
       </div>
-      <div className="md:w-40 md:shrink-0">
+      <div className="xl:w-40 xl:shrink-0">
         <MissionStatusBadge status={mission.status} />
       </div>
     </li>
@@ -102,8 +102,8 @@ function Filters({
   language: string;
 }) {
   return (
-    <form method="get" className="flex flex-col gap-4 md:flex-row md:items-end">
-      <div className="md:w-56">
+    <form method="get" className="flex flex-wrap items-end gap-4">
+      <div className="w-full md:w-56">
         <SelectField
           name="status"
           label="État"
@@ -111,7 +111,7 @@ function Filters({
           options={[{ value: "", label: "Tous les états" }, ...statusFilters]}
         />
       </div>
-      <div className="md:w-56">
+      <div className="w-full md:w-56">
         <SelectField
           name="language"
           label="Langue"

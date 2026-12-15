@@ -4,6 +4,8 @@
  * every size for a wider screen class. Components never set these sizes
  * themselves: they use the utilities mapped in tailwind.css.
  *
+ * The back-office type scale is compact but airy: body 14px, small text 13px, page title 22px, icons 16px (menu and buttons).
+ *
  * Touch heights (--kk-touch-*) are the exception: they are the same on every
  * screen so that buttons and fields look alike everywhere
  * (sm 32px, md 40px, lg 48px).
@@ -21,16 +23,16 @@
   --kk-touch-min: 2.5rem;
   --kk-touch-large: 3rem;
   --kk-size-login: 25rem;
-  --kk-size-icon: 1.25rem;
+  --kk-size-icon: 1rem;
 }
 
 /* Phone. */
 :root {
-  --kk-text-hint: 0.875rem;
-  --kk-text-body: 1rem;
-  --kk-text-heading: 1.125rem;
-  --kk-text-title: 1.5rem;
-  --kk-text-stat: 1.875rem;
+  --kk-text-hint: 0.8125rem;
+  --kk-text-body: 0.875rem;
+  --kk-text-heading: 1rem;
+  --kk-text-title: 1.375rem;
+  --kk-text-stat: 1.5rem;
 
   --kk-space-page: 1.5rem;
   --kk-size-sidebar: 15rem;
@@ -41,11 +43,11 @@
 /* Tablet. */
 @media (min-width: 768px) {
   :root {
-    --kk-text-hint: 0.875rem;
-    --kk-text-body: 1rem;
-    --kk-text-heading: 1.125rem;
-    --kk-text-title: 1.5rem;
-    --kk-text-stat: 1.875rem;
+    --kk-text-hint: 0.8125rem;
+    --kk-text-body: 0.875rem;
+    --kk-text-heading: 1rem;
+    --kk-text-title: 1.375rem;
+    --kk-text-stat: 1.5rem;
 
     --kk-space-page: 2rem;
     --kk-size-sidebar: 15rem;
@@ -57,11 +59,11 @@
 /* Desktop. */
 @media (min-width: 1024px) {
   :root {
-    --kk-text-hint: 0.875rem;
-    --kk-text-body: 1rem;
-    --kk-text-heading: 1.125rem;
-    --kk-text-title: 1.5rem;
-    --kk-text-stat: 1.875rem;
+    --kk-text-hint: 0.8125rem;
+    --kk-text-body: 0.875rem;
+    --kk-text-heading: 1rem;
+    --kk-text-title: 1.375rem;
+    --kk-text-stat: 1.5rem;
 
     --kk-space-page: 2rem;
     --kk-size-sidebar: 15rem;
@@ -73,11 +75,11 @@
 /* Large screen. */
 @media (min-width: 1536px) {
   :root {
-    --kk-text-hint: 1rem;
-    --kk-text-body: 1.125rem;
-    --kk-text-heading: 1.25rem;
-    --kk-text-title: 1.75rem;
-    --kk-text-stat: 2.25rem;
+    --kk-text-hint: 0.8125rem;
+    --kk-text-body: 0.875rem;
+    --kk-text-heading: 1rem;
+    --kk-text-title: 1.375rem;
+    --kk-text-stat: 1.5rem;
 
     --kk-space-page: 2.5rem;
     --kk-size-sidebar: 17rem;

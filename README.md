@@ -16,7 +16,7 @@ npm run dev                  # plateforme sur http://localhost:4101
 
 L'API écoute sur le port 4100 en développement : la plateforme utilise donc le port 4101 (`npm run dev` et `npm run start`).
 
-Compte de démonstration : celui créé par le seed de l'API (`ADMIN_EMAIL`, `ADMIN_PASSWORD` dans `../api/.env`).
+Compte de démonstration : celui créé par le seed de l'API (voir `../api/README.md`, variables `DEMO_ADMIN_*` dans `../api/.env`).
 
 ## Variables d'environnement
 

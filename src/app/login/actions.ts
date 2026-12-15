@@ -2,12 +2,15 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { publicApi } from "@/lib/api/client";
+import { apiWithToken, publicApi } from "@/lib/api/client";
 import {
   EMAIL_COOKIE,
+  REFRESH_COOKIE,
+  REFRESH_MAX_AGE,
+  ROLE_COOKIE,
   TOKEN_COOKIE,
+  cookieOptions,
   homePath,
-  readClaims,
 } from "@/lib/auth/token";
 
 export type LoginState = {
@@ -28,11 +31,35 @@ export async function login(
     return { email, error: "Saisissez votre email et votre mot de passe." };
   }
 
-  let outcome;
+  let tokens;
+  let me;
   try {
-    outcome = await publicApi.POST("/api/v1/auth/login", {
+    const login = await publicApi.POST("/api/v1/auth/login", {
       body: { email, password },
     });
+    if (login.response.status === 401) {
+      return { email, error: WRONG_CREDENTIALS };
+    }
+    if (login.response.status === 422) {
+      return { email, error: "Saisissez une adresse email valide." };
+    }
+    if (login.response.status === 423) {
+      return {
+        email,
+        error:
+          "Ce compte est verrouillé après plusieurs essais. Patientez quelques minutes, puis réessayez.",
+      };
+    }
+    if (login.response.status === 429) {
+      return {
+        email,
+        error: "Trop de tentatives. Patientez quelques minutes, puis réessayez.",
+      };
+    }
+    tokens = login.data;
+    if (tokens) {
+      me = (await apiWithToken(tokens.accessToken).GET("/api/v1/auth/me")).data;
+    }
   } catch {
     return {
       email,
@@ -41,13 +68,7 @@ export async function login(
     };
   }
 
-  const { data, response } = outcome;
-  // 400 covers malformed input (for example a too short password).
-  if (response.status === 400 || response.status === 401) {
-    return { email, error: WRONG_CREDENTIALS };
-  }
-  const claims = data ? readClaims(data.accessToken) : null;
-  if (!data || !claims) {
+  if (!tokens || !me) {
     return {
       email,
       error: "La connexion n’a pas abouti. Réessayez dans un instant.",
@@ -55,18 +76,10 @@ export async function login(
   }
 
   const store = await cookies();
-  const options = {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax" as const,
-    path: "/",
-    // Cookie lives as long as the JWT; a session cookie if exp is missing.
-    maxAge: claims.exp
-      ? Math.max(0, claims.exp - Math.floor(Date.now() / 1000))
-      : undefined,
-  };
-  store.set(TOKEN_COOKIE, data.accessToken, options);
-  store.set(EMAIL_COOKIE, data.user.email, options);
+  store.set(TOKEN_COOKIE, tokens.accessToken, cookieOptions(tokens.expiresIn));
+  store.set(REFRESH_COOKIE, tokens.refreshToken, cookieOptions(REFRESH_MAX_AGE));
+  store.set(EMAIL_COOKIE, me.email, cookieOptions(REFRESH_MAX_AGE));
+  store.set(ROLE_COOKIE, me.role, cookieOptions(REFRESH_MAX_AGE));
 
-  redirect(homePath(data.user.role));
+  redirect(homePath(me.role));
 }

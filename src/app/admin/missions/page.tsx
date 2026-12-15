@@ -10,13 +10,16 @@ import { LogoutButton } from "@/components/logout-button";
 import { callApi } from "@/lib/api/client";
 import { failureMessages } from "@/lib/api/failures";
 import type { components } from "@/lib/api/schema";
-import { languageLabels, promptStatusLabels, themeLabels } from "@/lib/labels";
+import { kindLabels, labelOf, themeLabels } from "@/lib/labels";
 
 export const metadata: Metadata = {
   title: "Missions",
 };
 
-type Mission = components["schemas"]["PromptDto"];
+type Mission = components["schemas"]["PromptOut"];
+
+/** The API caps a page at 100 missions; full browsing comes with the missions management. */
+const PAGE_SIZE = 100;
 
 function MissionActions() {
   return (
@@ -31,36 +34,41 @@ function MissionActions() {
   );
 }
 
-function MissionItem({ mission }: { mission: Mission }) {
-  const languages = Object.keys(languageLabels) as (keyof typeof languageLabels)[];
+function MissionItem({
+  mission,
+  languageName,
+}: {
+  mission: Mission;
+  languageName: string;
+}) {
   return (
     <li className="flex flex-col gap-3 border-b border-border py-4 last:border-b-0">
       <div className="flex flex-col gap-1">
         <p className="font-semibold text-text">
-          {mission.type === "TEXT" && mission.text ? mission.text : "Image à décrire"}
+          {mission.textFr ?? mission.textNative ?? kindLabels[mission.kind]}
         </p>
         <p className="text-hint text-muted">
-          {themeLabels[mission.theme]} · {promptStatusLabels[mission.status]} ·{" "}
-          {mission.quotaPerLanguage} voix par langue
+          {languageName} · {kindLabels[mission.kind]} · {labelOf(themeLabels, mission.theme)} ·{" "}
+          {mission.status}
         </p>
       </div>
-      <ul className="flex flex-wrap gap-4 text-hint text-text" aria-label="Voix reçues par langue">
-        {languages.map((language) => {
-          const count =
-            mission.progress.find((p) => p.language === language)?.count ?? 0;
-          return (
-            <li key={language}>
-              {languageLabels[language]} : {count} sur {mission.quotaPerLanguage}
-            </li>
-          );
-        })}
-      </ul>
+      <p className="text-hint text-text">
+        {mission.recordingsCount} voix reçues sur {mission.targetRecordings} visées
+      </p>
     </li>
   );
 }
 
 async function MissionList() {
-  const result = await callApi((api) => api.GET("/api/v1/prompts"));
+  const [result, languages] = await Promise.all([
+    callApi((api) =>
+      api.GET("/api/v1/admin/prompts", { params: { query: { limit: PAGE_SIZE } } }),
+    ),
+    callApi((api) => api.GET("/api/v1/admin/languages")),
+  ]);
+  const languageNames = new Map(
+    languages.ok ? languages.data.map((language) => [language.code, language.name]) : [],
+  );
 
   if (!result.ok) {
     const { failure } = result;
@@ -87,7 +95,7 @@ async function MissionList() {
     );
   }
 
-  if (result.data.length === 0) {
+  if (result.data.items.length === 0) {
     return (
       <EmptyState
         title="Aucune mission"
@@ -98,11 +106,22 @@ async function MissionList() {
   }
 
   return (
-    <ul aria-label="Liste des missions" className="flex flex-col">
-      {result.data.map((mission) => (
-        <MissionItem key={mission.id} mission={mission} />
-      ))}
-    </ul>
+    <div className="flex flex-col gap-4">
+      {result.data.total > result.data.items.length ? (
+        <p className="text-hint text-muted">
+          {result.data.items.length} missions affichées sur {result.data.total}.
+        </p>
+      ) : null}
+      <ul aria-label="Liste des missions" className="flex flex-col">
+        {result.data.items.map((mission) => (
+          <MissionItem
+            key={mission.id}
+            mission={mission}
+            languageName={languageNames.get(mission.languageCode) ?? mission.languageCode}
+          />
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -111,7 +130,7 @@ export default function MissionsPage() {
     <main className="flex flex-col gap-8 p-page">
       <PageHeader
         title="Missions"
-        description="Les phrases et images que les contributeurs disent dans leur langue, avec le nombre de voix visé pour chaque langue."
+        description="Les consignes que les contributeurs disent dans leur langue, avec le nombre de voix reçues et visées."
         actions={<MissionActions />}
       />
       <Suspense fallback={<p role="status" className="text-muted">Chargement des missions…</p>}>

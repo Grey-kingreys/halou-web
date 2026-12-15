@@ -32,8 +32,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
         </p>
         <h1 className="text-title font-semibold">Connexion à la plateforme</h1>
         <p className="text-muted">
-          Utilisez l’email et le mot de passe de votre compte administrateur ou
-          collaborateur.
+          Utilisez l’email et le mot de passe de votre compte.
         </p>
       </div>
       <Suspense fallback={null}>

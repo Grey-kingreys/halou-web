@@ -11,38 +11,64 @@ import { LogoutButton } from "@/components/logout-button";
 import { callApi } from "@/lib/api/client";
 import { failureMessages } from "@/lib/api/failures";
 import type { components } from "@/lib/api/schema";
-import { ageRangeLabels, genderLabels, languageLabels } from "@/lib/labels";
+import { ageRangeLabels, genderLabels, labelOf, regionLabels } from "@/lib/labels";
 
 export const metadata: Metadata = {
   title: "Statistiques",
 };
 
-type Stats = components["schemas"]["StatsDto"];
-type Bucket = components["schemas"]["StatsBucketDto"];
+type Stats = components["schemas"]["DashboardOut"];
+
+type Row = { key: string; label: string; cells: string[] };
+type Table = { columns: string[]; rows: Row[] };
 
 const dimensions = [
-  { key: "language", label: "Langue", field: "byLanguage", labels: languageLabels },
-  { key: "region", label: "Région", field: "byRegion", labels: undefined },
-  { key: "gender", label: "Genre", field: "byGender", labels: genderLabels },
-  { key: "age", label: "Âge", field: "byAgeRange", labels: ageRangeLabels },
-] as const satisfies readonly {
-  key: string;
-  label: string;
-  field: keyof Stats;
-  labels: Record<string, string> | undefined;
-}[];
+  { key: "language", label: "Langue" },
+  { key: "region", label: "Région" },
+  { key: "gender", label: "Genre" },
+  { key: "age", label: "Âge" },
+] as const;
 
 type Dimension = (typeof dimensions)[number];
 
 const hours = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
+const counts = new Intl.NumberFormat("fr-FR");
 
 function formatHours(value: number) {
   return `${hours.format(value)} h`;
 }
 
-function bucketLabel(dimension: Dimension, bucket: Bucket) {
-  const labels: Record<string, string> | undefined = dimension.labels;
-  return labels?.[bucket.key] ?? bucket.key;
+function countRows(values: Record<string, number>, labels: Record<string, string>): Row[] {
+  return Object.entries(values).map(([key, count]) => ({
+    key,
+    label: labelOf(labels, key),
+    cells: [counts.format(count)],
+  }));
+}
+
+/** Rows of the breakdown table: hours per language, recordings for the other criteria. */
+function tableFor(stats: Stats, dimension: Dimension): Table {
+  switch (dimension.key) {
+    case "language":
+      return {
+        columns: ["Collectées", "Validées", "Enregistrements"],
+        rows: stats.languages.map((language) => ({
+          key: language.code,
+          label: language.name,
+          cells: [
+            formatHours(language.hoursRecorded),
+            formatHours(language.hoursValidated),
+            counts.format(language.recordings),
+          ],
+        })),
+      };
+    case "region":
+      return { columns: ["Enregistrements"], rows: countRows(stats.byRegion, regionLabels) };
+    case "gender":
+      return { columns: ["Enregistrements"], rows: countRows(stats.byGender, genderLabels) };
+    case "age":
+      return { columns: ["Enregistrements"], rows: countRows(stats.byAgeRange, ageRangeLabels) };
+  }
 }
 
 function DimensionFilter({ active }: { active: Dimension }) {
@@ -87,8 +113,8 @@ function SeeMissions() {
 }
 
 function StatsFigures({ stats, dimension }: { stats: Stats; dimension: Dimension }) {
-  const buckets = stats[dimension.field];
-  if (stats.totalCollectedHours === 0 && buckets.length === 0) {
+  const table = tableFor(stats, dimension);
+  if (stats.recordings === 0 && stats.contributors === 0) {
     return (
       <EmptyState
         title="Aucune voix collectée pour l’instant"
@@ -100,13 +126,15 @@ function StatsFigures({ stats, dimension }: { stats: Stats; dimension: Dimension
   return (
     <div className="flex flex-col gap-6">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Figure label="Heures collectées" value={formatHours(stats.totalCollectedHours)} />
-        <Figure label="Heures validées" value={formatHours(stats.totalValidatedHours)} />
+        <Figure label="Heures collectées" value={formatHours(stats.hoursRecorded)} />
+        <Figure label="Heures validées" value={formatHours(stats.hoursValidated)} />
+        <Figure label="Enregistrements" value={counts.format(stats.recordings)} />
+        <Figure label="Contributeurs" value={counts.format(stats.contributors)} />
       </div>
-      {buckets.length === 0 ? (
+      {table.rows.length === 0 ? (
         <EmptyState
           title={`Pas encore de répartition par ${dimension.label.toLowerCase()}`}
-          description="Les heures collectées n’ont pas encore pu être classées selon ce critère. Choisissez une autre répartition ci-dessus, ou vérifiez les missions en cours."
+          description="Les enregistrements n’ont pas encore pu être classés selon ce critère. Choisissez une autre répartition ci-dessus, ou vérifiez les missions en cours."
           actions={<SeeMissions />}
         />
       ) : (
@@ -120,22 +148,24 @@ function StatsFigures({ stats, dimension }: { stats: Stats; dimension: Dimension
                 <th scope="col" className="py-2 font-semibold">
                   {dimension.label}
                 </th>
-                <th scope="col" className="py-2 text-right font-semibold">
-                  Collectées
-                </th>
-                <th scope="col" className="py-2 text-right font-semibold">
-                  Validées
-                </th>
+                {table.columns.map((column) => (
+                  <th key={column} scope="col" className="py-2 text-right font-semibold">
+                    {column}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
-              {buckets.map((bucket) => (
-                <tr key={bucket.key} className="border-b border-border last:border-b-0">
+              {table.rows.map((row) => (
+                <tr key={row.key} className="border-b border-border last:border-b-0">
                   <th scope="row" className="py-3 font-normal">
-                    {bucketLabel(dimension, bucket)}
+                    {row.label}
                   </th>
-                  <td className="py-3 text-right">{formatHours(bucket.collectedHours)}</td>
-                  <td className="py-3 text-right">{formatHours(bucket.validatedHours)}</td>
+                  {row.cells.map((cell, index) => (
+                    <td key={table.columns[index]} className="py-3 text-right">
+                      {cell}
+                    </td>
+                  ))}
                 </tr>
               ))}
             </tbody>
@@ -149,7 +179,7 @@ function StatsFigures({ stats, dimension }: { stats: Stats; dimension: Dimension
 async function StatsView({ searchParams }: { searchParams: PageProps<"/admin">["searchParams"] }) {
   const { par } = await searchParams;
   const dimension = dimensions.find((d) => d.key === par) ?? dimensions[0];
-  const result = await callApi((api) => api.GET("/api/v1/stats"));
+  const result = await callApi((api) => api.GET("/api/v1/admin/dashboard"));
 
   let content;
   if (result.ok) {
@@ -187,7 +217,7 @@ export default function StatsPage({ searchParams }: PageProps<"/admin">) {
     <main className="flex flex-col gap-8 p-page">
       <PageHeader
         title="Statistiques"
-        description="Heures de voix collectées et validées, par langue, région, genre et âge."
+        description="Heures de voix collectées et validées par langue, et nombre d’enregistrements par région, genre et âge."
       />
       <Suspense fallback={<p role="status" className="text-muted">Chargement des chiffres…</p>}>
         <StatsView searchParams={searchParams} />

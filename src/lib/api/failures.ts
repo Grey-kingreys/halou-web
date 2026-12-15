@@ -7,7 +7,7 @@ import type { ApiFailure } from "./client";
 export const failureMessages: Record<ApiFailure, string> = {
   unreachable: "Vérifiez votre connexion internet, puis réessayez.",
   forbidden:
-    "Votre compte n’a pas accès à cette page. Déconnectez-vous, puis connectez-vous avec un compte administrateur.",
+    "Votre rôle n’ouvre pas cette page. Demandez à un super-administrateur de vous donner l’accès, ou connectez-vous avec un autre compte.",
   "not-ready":
     "Cette fonction n’est pas encore disponible. Elle arrivera dans une prochaine version de la plateforme.",
   failed: "Un problème est survenu de notre côté. Réessayez dans un instant.",

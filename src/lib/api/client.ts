@@ -13,13 +13,17 @@ export type ApiClient = Client<paths>;
 /** Client without credentials, for public routes such as the login. */
 export const publicApi: ApiClient = createClient<paths>({ baseUrl });
 
-/** Client authenticated with the JWT stored in the httpOnly cookie. */
-export async function authedApi(): Promise<ApiClient> {
-  const jwt = (await cookies()).get(TOKEN_COOKIE)?.value;
+/** Client sending the given access token. */
+export function apiWithToken(jwt: string | undefined): ApiClient {
   return createClient<paths>({
     baseUrl,
     headers: jwt ? { Authorization: `Bearer ${jwt}` } : undefined,
   });
+}
+
+/** Client authenticated with the access token stored in the httpOnly cookie. */
+export async function authedApi(): Promise<ApiClient> {
+  return apiWithToken((await cookies()).get(TOKEN_COOKIE)?.value);
 }
 
 /**
@@ -28,6 +32,9 @@ export async function authedApi(): Promise<ApiClient> {
  * - forbidden: the API answered 403 (account without the required role);
  * - not-ready: the API answered 501 (feature not built yet);
  * - failed: any other error status.
+ *
+ * The proxy renews an expired access token before the page renders, so a
+ * 401 here means the session really ended.
  */
 export type ApiFailure = "unreachable" | "forbidden" | "not-ready" | "failed";
 
@@ -37,7 +44,7 @@ export type ApiResult<T> =
 
 /**
  * Runs an authenticated call and maps the outcome. A 401 sends the user
- * back to the login page (expired or revoked JWT).
+ * back to the login page (expired or revoked token).
  */
 export async function callApi<T>(
   run: (api: ApiClient) => Promise<{ data?: T; response: Response }>,

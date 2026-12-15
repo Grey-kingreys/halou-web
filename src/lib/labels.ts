@@ -1,37 +1,65 @@
 import type { components } from "@/lib/api/schema";
 
-/** French labels for the API enums, shown in the interface. */
+/**
+ * French labels for the API enums, shown in the interface. Languages and
+ * publication statuses already come in French from the API. A value
+ * missing from a table is shown as received, never hidden.
+ */
 
 type Schemas = components["schemas"];
 
-export const languageLabels: Record<Schemas["Language"], string> = {
-  PULAR: "Pular",
-  SOUSSOU: "Soussou",
-  MALINKE: "Malinké",
+export const themeLabels: Record<string, string> = {
+  salutations: "Salutations",
+  famille: "Famille",
+  sante: "Santé",
+  agriculture: "Agriculture",
+  commerce: "Commerce",
+  nombres: "Nombres",
+  vie_quotidienne: "Vie quotidienne",
+  education: "Éducation",
+  meteo: "Météo",
+  contes: "Contes",
+  // Themes used by the demo data, outside the contract's list.
+  market: "Marché",
+  farm: "Agriculture",
+  health: "Santé",
+  home: "Maison",
+  transport: "Transport",
 };
 
-export const themeLabels: Record<Schemas["Theme"], string> = {
-  HEALTH: "Santé",
-  MARKET: "Marché",
-  TRANSPORT: "Transport",
-  AGRICULTURE: "Agriculture",
+export const kindLabels: Record<Schemas["PromptKind"], string> = {
+  ecouter_repeter: "Écouter et répéter",
+  decrire_image: "Décrire une image",
+  repondre_question: "Répondre à une question",
+  parole_libre: "Parole libre",
 };
 
-export const promptStatusLabels: Record<Schemas["PromptStatus"], string> = {
-  DRAFT: "Brouillon",
-  ACTIVE: "En cours",
-  COMPLETED: "Terminée",
-  ARCHIVED: "Archivée",
+export const genderLabels: Record<string, string> = {
+  femme: "Femme",
+  homme: "Homme",
+  non_precise: "Non précisé",
+  inconnu: "Non précisé",
 };
 
-export const genderLabels: Record<Schemas["Gender"], string> = {
-  FEMALE: "Femme",
-  MALE: "Homme",
+export const ageRangeLabels: Record<string, string> = {
+  "18_24": "18 à 24 ans",
+  "25_34": "25 à 34 ans",
+  "35_49": "35 à 49 ans",
+  "50_64": "50 à 64 ans",
+  "65_plus": "65 ans et plus",
+  inconnu: "Non précisé",
 };
 
-export const ageRangeLabels: Record<Schemas["AgeRange"], string> = {
-  AGE_18_24: "18 à 24 ans",
-  AGE_25_34: "25 à 34 ans",
-  AGE_35_49: "35 à 49 ans",
-  AGE_50_PLUS: "50 ans et plus",
+export const regionLabels: Record<string, string> = {
+  conakry: "Conakry",
+  basse_guinee: "Basse-Guinée",
+  moyenne_guinee: "Moyenne-Guinée",
+  haute_guinee: "Haute-Guinée",
+  guinee_forestiere: "Guinée forestière",
+  diaspora: "Diaspora",
+  inconnu: "Non précisée",
 };
+
+export function labelOf(labels: Record<string, string>, key: string): string {
+  return labels[key] ?? key;
+}

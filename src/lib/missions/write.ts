@@ -64,7 +64,12 @@ type Call<T> = (api: ApiClient) => Promise<{ data?: T; error?: unknown; response
  * Runs a change on the API and turns every failure into a message for the
  * user. A 401 sends the user back to the login page.
  */
-export async function runWrite<T>(run: Call<T>, kind?: MediaKind): Promise<WriteOutcome<T>> {
+export async function runWrite<T>(
+  run: Call<T>,
+  kind?: MediaKind,
+  /** Messages that replace the default ones for given statuses (other pages than missions). */
+  overrides: Partial<Record<number, string>> = {},
+): Promise<WriteOutcome<T>> {
   const api = await authedApi();
   let outcome: { data?: T; error?: unknown; response: Response };
   try {
@@ -77,6 +82,8 @@ export async function runWrite<T>(run: Call<T>, kind?: MediaKind): Promise<Write
   if (!response.ok) {
     const missing = response.status === 422 ? messageForMissing(missingOf(error)) : null;
     if (missing) return { ok: false, message: missing };
+    const override = overrides[response.status];
+    if (override) return { ok: false, message: override };
     return { ok: false, message: kind ? messageForFile(response.status, kind) : messageForStatus(response.status) };
   }
   return { ok: true, data: data as T };

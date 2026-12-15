@@ -523,7 +523,9 @@ export interface paths {
         put?: never;
         /**
          * Create Language
-         * @description Ajoute une langue (code ISO 639-3, ex. « kpe » pour le kpelle).
+         * @description Ajoute une langue (code ISO 639-3, ex. « kpe » pour le kpelle), en brouillon par défaut.
+         *
+         *     L'ouvrir (`isActive: true`) demande l'audio de son nom : 422 avec `details.missing` sinon.
          */
         post: operations["create_language_api_v1_admin_languages_post"];
         delete?: never;
@@ -547,9 +549,33 @@ export interface paths {
         head?: never;
         /**
          * Update Language
-         * @description Modifie une langue ; `isActive: false` ferme la collecte sans rien supprimer.
+         * @description Modifie une langue ; `isActive: false` ferme la collecte sans rien supprimer ; `isActive: true` exige l'audio du nom.
          */
         patch: operations["update_language_api_v1_admin_languages__code__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/languages/{code}/name-audio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Name Audio
+         * @description Téléverse ou remplace l'audio du nom de la langue (obligatoire pour ouvrir la langue).
+         */
+        put: operations["put_name_audio_api_v1_admin_languages__code__name_audio_put"];
+        post?: never;
+        /**
+         * Delete Name Audio
+         * @description Retire l'audio du nom (refusé tant que la langue est ouverte).
+         */
+        delete: operations["delete_name_audio_api_v1_admin_languages__code__name_audio_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/admin/languages/{code}/voice-guides": {
@@ -1013,6 +1039,14 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** Body_put_name_audio_api_v1_admin_languages__code__name_audio_put */
+        Body_put_name_audio_api_v1_admin_languages__code__name_audio_put: {
+            /**
+             * File
+             * @description Le nom de la langue, dit dans la langue par un locuteur natif.
+             */
+            file: string;
+        };
         /** Body_put_voice_guide_api_v1_admin_languages__code__voice_guides__key__put */
         Body_put_voice_guide_api_v1_admin_languages__code__voice_guides__key__put: {
             /**
@@ -1413,7 +1447,7 @@ export interface components {
         Gender: "femme" | "homme" | "non_precise";
         /**
          * LanguageAdminOut
-         * @description Langue vue par le back-office.
+         * @description Langue vue par le back-office (`nameAudioUrl` est vide tant que l'audio n'est pas envoyé).
          */
         LanguageAdminOut: {
             /**
@@ -1436,6 +1470,11 @@ export interface components {
              * @example #2E7D32
              */
             color: string;
+            /**
+             * Nameaudiourl
+             * @description Audio du nom de la langue, ou null s'il manque.
+             */
+            nameAudioUrl?: string | null;
             /** Isactive */
             isActive: boolean;
             /** Sortorder */
@@ -1462,7 +1501,8 @@ export interface components {
             color: string;
             /**
              * Isactive
-             * @default true
+             * @description Une langue naît en brouillon : l'activer demande l'audio de son nom.
+             * @default false
              */
             isActive: boolean;
             /**
@@ -1496,6 +1536,12 @@ export interface components {
              * @example #2E7D32
              */
             color: string;
+            /**
+             * Nameaudiourl
+             * @description Audio du nom de la langue, dit dans la langue (écran « Choisissez votre langue »).
+             * @example /media/languages/fuf/name-3fa9c1.mp3
+             */
+            nameAudioUrl: string;
         };
         /**
          * LanguagePackOut
@@ -4097,6 +4143,162 @@ export interface operations {
                 "application/json": components["schemas"]["LanguageUpdate"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LanguageAdminOut"];
+                };
+            };
+            /** @description Authentification absente, invalide ou expirée. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Droits insuffisants pour cette action. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Ressource introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Données fournies invalides : le détail des champs est dans `details.errors`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Trop de requêtes : quota dépassé. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erreur interne du serveur. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    put_name_audio_api_v1_admin_languages__code__name_audio_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_put_name_audio_api_v1_admin_languages__code__name_audio_put"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LanguageAdminOut"];
+                };
+            };
+            /** @description Authentification absente, invalide ou expirée. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Droits insuffisants pour cette action. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Ressource introuvable. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Données fournies invalides : le détail des champs est dans `details.errors`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Trop de requêtes : quota dépassé. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erreur interne du serveur. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_name_audio_api_v1_admin_languages__code__name_audio_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {

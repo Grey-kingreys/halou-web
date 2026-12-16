@@ -4,6 +4,7 @@ import { Suspense, type ReactNode } from "react";
 import { LoadFailure } from "@/components/admin/load-failure";
 import { Pager } from "@/components/admin/pager";
 import { PermissionGate } from "@/components/admin/permission-gate";
+import { Tabs } from "@/components/admin/tabs";
 import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/ui/page-header";
@@ -67,35 +68,18 @@ function hrefFor(view: View, status: FlagStatus = "ouvert", page = 1): string {
 const linkClasses =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
-function Tabs({ current, totals }: { current: View; totals: Record<View, number | null> }) {
+function ModerationTabs({ current, totals }: { current: View; totals: Record<View, number | null> }) {
   return (
-    <nav aria-label="Rubriques de la modération" className="border-b border-border">
-      <ul className="grid grid-cols-3 sm:flex sm:gap-6">
-        {views.map((view) => {
-          const active = view.value === current;
-          const total = totals[view.value];
-          return (
-            <li key={view.value} className="min-w-0 sm:shrink-0">
-              <Link
-                href={hrefFor(view.value)}
-                aria-current={active ? "page" : undefined}
-                className={`flex flex-col items-center gap-1 border-b-2 py-3 whitespace-nowrap sm:flex-row sm:gap-2 ${linkClasses} ${
-                  active ? "border-primary font-semibold text-text" : "border-transparent text-muted hover:text-text"
-                }`}
-              >
-                <span aria-hidden="true" className="sm:hidden">
-                  {view.short}
-                </span>
-                <span className="sr-only sm:not-sr-only">{view.label}</span>
-                {total !== null ? (
-                  <Pill tone={total > 0 ? "warning" : "neutral"}>{counts.format(total)}</Pill>
-                ) : null}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+    <Tabs
+      label="Rubriques de la modération"
+      items={views.map((view) => ({
+        href: hrefFor(view.value),
+        label: view.label,
+        short: view.short,
+        active: view.value === current,
+        count: totals[view.value],
+      }))}
+    />
   );
 }
 
@@ -475,7 +459,7 @@ async function Moderation({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <Tabs current={state.view} totals={totals} />
+      <ModerationTabs current={state.view} totals={totals} />
       {section}
     </div>
   );

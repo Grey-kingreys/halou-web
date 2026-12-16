@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { PASSWORD_RULE, passwordIsStrong } from "@/config/password";
 import { runAdminWrite } from "@/lib/admin/write";
 import { failure, success, type ActionState } from "@/lib/missions/state";
 
@@ -12,7 +11,11 @@ function refreshAccounts() {
   revalidatePath("/admin/roles", "layout");
 }
 
-/** Creates a back-office account. The initial password is never shown again. */
+const INVITATION_SENT = (email: string) => `Invitation envoyée à ${email}. Le lien est valable 72 heures.`;
+const EMAIL_NOT_SENT =
+  "Le compte est créé mais l’email n’est pas parti. Renvoyez l’invitation.";
+
+/** Creates a back-office account without password: the person chooses it from the invitation link. */
 export async function createAccount(
   _previous: ActionState,
   formData: FormData,
@@ -20,26 +23,50 @@ export async function createAccount(
   const fullName = String(formData.get("fullName") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const role = String(formData.get("role") ?? "");
-  const password = String(formData.get("password") ?? "");
 
   const fields: Record<string, string> = {};
   if (fullName.length < 2) fields.fullName = "Écrivez le nom de la personne (2 lettres au moins).";
   if (!EMAIL_PATTERN.test(email)) fields.email = "Écrivez une adresse email valide. Exemple : prenom.nom@exemple.org";
   if (!role) fields.role = "Choisissez un rôle.";
-  if (!passwordIsStrong(password)) fields.password = `Le mot de passe doit avoir ${PASSWORD_RULE}`;
   if (Object.keys(fields).length > 0) {
     return failure("Certaines informations sont à corriger. Regardez les messages en rouge.", fields);
   }
 
   const created = await runAdminWrite(
-    (api) => api.POST("/api/v1/admin/users", { body: { fullName, email, role, password } }),
+    (api) => api.POST("/api/v1/admin/users", { body: { fullName, email, role } }),
     { 409: "Un compte utilise déjà cette adresse email. Utilisez une autre adresse." },
   );
   if (!created.ok) return failure(created.message);
   refreshAccounts();
-  return success(
-    `Le compte de ${fullName} est créé. Transmettez-lui son mot de passe de départ par un moyen sûr : il ne sera plus affiché.`,
+  if (!created.data.invitationEmailSent) {
+    return failure(EMAIL_NOT_SENT, undefined, { id: created.data.id, email, name: fullName });
+  }
+  return success(INVITATION_SENT(email));
+}
+
+/** Sends a new invitation link (the previous ones stop working). */
+export async function resendInvitation(
+  _previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const id = String(formData.get("id") ?? "");
+  const email = String(formData.get("email") ?? "");
+  const name = String(formData.get("name") ?? "");
+
+  const sent = await runAdminWrite(
+    (api) => api.POST("/api/v1/admin/users/{user_id}/invitation", { params: { path: { user_id: id } } }),
+    { 409: "Cette personne a déjà choisi son mot de passe : il n’y a plus d’invitation à renvoyer." },
   );
+  if (!sent.ok) return failure(sent.message);
+  refreshAccounts();
+  if (!sent.data.invitationEmailSent) {
+    return failure("L’email n’est pas parti. Réessayez dans un instant, ou vérifiez l’adresse email du compte.", undefined, {
+      id,
+      email,
+      name,
+    });
+  }
+  return success(INVITATION_SENT(email || sent.data.email));
 }
 
 /** Changes the role of an account. */

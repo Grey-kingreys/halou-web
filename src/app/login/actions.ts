@@ -1,18 +1,9 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { apiWithToken, publicApi } from "@/lib/api/client";
-import {
-  EMAIL_COOKIE,
-  NAME_COOKIE,
-  REFRESH_COOKIE,
-  REFRESH_MAX_AGE,
-  ROLE_COOKIE,
-  TOKEN_COOKIE,
-  cookieOptions,
-  homePath,
-} from "@/lib/auth/token";
+import { publicApi } from "@/lib/api/client";
+import { startSession } from "@/lib/auth/sign-in";
+import { homePath } from "@/lib/auth/token";
 
 export type LoginState = {
   error?: string;
@@ -32,8 +23,7 @@ export async function login(
     return { email, error: "Saisissez votre email et votre mot de passe." };
   }
 
-  let tokens;
-  let me;
+  let role: string | null = null;
   try {
     const login = await publicApi.POST("/api/v1/auth/login", {
       body: { email, password },
@@ -57,10 +47,7 @@ export async function login(
         error: "Trop de tentatives. Patientez quelques minutes, puis réessayez.",
       };
     }
-    tokens = login.data;
-    if (tokens) {
-      me = (await apiWithToken(tokens.accessToken).GET("/api/v1/auth/me")).data;
-    }
+    if (login.data) role = await startSession(login.data);
   } catch {
     return {
       email,
@@ -69,23 +56,12 @@ export async function login(
     };
   }
 
-  if (!tokens || !me) {
+  if (!role) {
     return {
       email,
       error: "La connexion n’a pas abouti. Réessayez dans un instant.",
     };
   }
 
-  const store = await cookies();
-  store.set(TOKEN_COOKIE, tokens.accessToken, cookieOptions(tokens.expiresIn));
-  store.set(REFRESH_COOKIE, tokens.refreshToken, cookieOptions(REFRESH_MAX_AGE));
-  store.set(EMAIL_COOKIE, me.email, cookieOptions(REFRESH_MAX_AGE));
-  store.set(ROLE_COOKIE, me.role, cookieOptions(REFRESH_MAX_AGE));
-  if (me.fullName) {
-    store.set(NAME_COOKIE, me.fullName, cookieOptions(REFRESH_MAX_AGE));
-  } else {
-    store.delete(NAME_COOKIE);
-  }
-
-  redirect(homePath(me.role));
+  redirect(homePath(role));
 }

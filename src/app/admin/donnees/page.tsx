@@ -16,7 +16,7 @@ import {
   loadDataset,
   type DatasetRow,
 } from "@/lib/dataset/data";
-import { datasetFiltersOf, datasetQuery, type DatasetFilters } from "@/lib/dataset/filters";
+import { datasetFiltersOf, datasetQuery, datesInverted, type DatasetFilters } from "@/lib/dataset/filters";
 import { ageRangeLabels, genderLabels, kindLabels, labelOf, regionLabels, themeLabels } from "@/lib/labels";
 import { loadVoiceRights } from "@/lib/voices/data";
 import { formatDate, formatDateTime } from "@/lib/voices/format";
@@ -183,9 +183,25 @@ function Filters({ filters, languages }: { filters: DatasetFilters; languages: {
 
 async function Dataset({ searchParams }: { searchParams: SearchParams }) {
   const filters = datasetFiltersOf(await searchParams);
-  const [result, rights] = await Promise.all([loadDataset(filters), loadVoiceRights()]);
+  const inverted = datesInverted(filters);
+  // Inverted dates: the list of languages is still needed for the filters, the rows are not shown.
+  const [result, rights] = await Promise.all([
+    loadDataset(inverted ? { ...filters, from: "", to: "" } : filters),
+    loadVoiceRights(),
+  ]);
 
   if (!result.ok) return <LoadFailure failure={result.failure} subject="les données" />;
+
+  if (inverted) {
+    return (
+      <div className="flex flex-col gap-6">
+        <Filters filters={filters} languages={result.languages} />
+        <Notice tone="danger" title="La date de fin est avant la date de début">
+          Corrigez les dates « Enregistrées du » et « Jusqu’au », puis appliquez les filtres.
+        </Notice>
+      </div>
+    );
+  }
 
   const { rows, total, languages } = result;
   const languageNames = new Map(languages.map((item) => [item.code, item.name]));

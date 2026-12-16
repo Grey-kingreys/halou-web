@@ -38,6 +38,11 @@ export function datasetFiltersOf(params: Raw): DatasetFilters {
   };
 }
 
+/** True when the first day is after the last one: the API refuses it, the page explains it instead. */
+export function datesInverted(filters: DatasetFilters): boolean {
+  return Boolean(filters.from && filters.to && filters.from > filters.to);
+}
+
 /** Query string of the filters in the page's own words (empty values and defaults left out). */
 export function datasetQuery(filters: DatasetFilters, page = 1): URLSearchParams {
   const query = new URLSearchParams();

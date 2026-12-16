@@ -14,9 +14,9 @@ import { callApi } from "@/lib/api/client";
 import { failureMessages } from "@/lib/api/failures";
 import type { components } from "@/lib/api/schema";
 import { ageRangeLabels, genderLabels, labelOf, modeLabels, regionLabels } from "@/lib/labels";
-import { GettingStarted } from "./_components/getting-started";
-import { HoursBars } from "./_components/hours-bars";
-import { LanguageBars } from "./_components/language-bars";
+import { DailyChart } from "./_components/daily-chart";
+import { counts, formatHours } from "./_components/format";
+import { HoursChart, type HoursRow } from "./_components/hours-chart";
 import { LatestVoices } from "./_components/latest-voices";
 import { StatTile } from "./_components/stat-tile";
 
@@ -27,26 +27,14 @@ export const metadata: Metadata = {
 type Stats = components["schemas"]["DashboardOut"];
 type BreakdownRow = components["schemas"]["BreakdownRow"];
 
-type Row = { key: string; label: string; recorded: number; validated: number; recordings: number };
+type Row = HoursRow & { recordings: number };
 
 const dimensions = [
-  { title: "Par région", noun: "région", pick: (s: Stats) => s.breakdowns.regions, labels: regionLabels, ordered: false },
-  { title: "Par genre", noun: "genre", pick: (s: Stats) => s.breakdowns.genders, labels: genderLabels, ordered: false },
-  { title: "Par âge", noun: "âge", pick: (s: Stats) => s.breakdowns.ageRanges, labels: ageRangeLabels, ordered: true },
-  { title: "Par parcours", noun: "parcours", pick: (s: Stats) => s.breakdowns.modes, labels: modeLabels, ordered: false },
+  { title: "Par région", column: "Région", pick: (s: Stats) => s.breakdowns.regions, labels: regionLabels, ordered: false },
+  { title: "Par genre", column: "Genre", pick: (s: Stats) => s.breakdowns.genders, labels: genderLabels, ordered: false },
+  { title: "Par âge", column: "Âge", pick: (s: Stats) => s.breakdowns.ageRanges, labels: ageRangeLabels, ordered: true },
+  { title: "Par parcours", column: "Parcours", pick: (s: Stats) => s.breakdowns.modes, labels: modeLabels, ordered: false },
 ];
-
-const hours = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
-const counts = new Intl.NumberFormat("fr-FR");
-
-/** Hours, or minutes while the total is under an hour (early collections hold seconds, not hours). */
-function formatHours(value: number) {
-  if (value > 0 && value < 1) {
-    const minutes = Math.round(value * 60);
-    return minutes < 1 ? "moins d’1 min" : `${minutes} min`;
-  }
-  return `${hours.format(value)} h`;
-}
 
 function toRows(rows: BreakdownRow[], labels: Record<string, string>): Row[] {
   return rows.map((row) => ({
@@ -106,69 +94,20 @@ function SeeMissions() {
   );
 }
 
-function ChartCard({ title, description, children }: { title: string; description: string; children: ReactNode }) {
+function ChartCard({ title, children }: { title: string; children: ReactNode }) {
   return (
     <Card className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-heading font-bold text-text">{title}</h2>
-        <p className="text-hint text-muted">{description}</p>
-      </div>
+      <h2 className="text-heading font-bold text-text">{title}</h2>
       {children}
     </Card>
   );
 }
 
-function LanguageChart({ stats }: { stats: Stats }) {
-  const rows: Row[] = stats.languages.map((language) => ({
-    key: language.code,
-    label: language.name,
-    recorded: language.hoursRecorded,
-    validated: language.hoursValidated,
-    recordings: language.recordings,
-  }));
+function RowsChart({ title, column, rows, ordered = false }: { title: string; column: string; rows: Row[]; ordered?: boolean }) {
   return (
-    <ChartCard
-      title="Heures collectées et validées par langue"
-      description="Les voix reçues, et la part déjà contrôlée et validée."
-    >
-      <LanguageBars
-        rows={rows.map((row) => ({
-          key: row.key,
-          label: row.label,
-          recorded: row.recorded,
-          validated: row.validated,
-          recordedText: formatHours(row.recorded),
-          validatedText: formatHours(row.validated),
-        }))}
-      />
-      <DetailTable firstColumn="Langue" rows={rows} />
-    </ChartCard>
-  );
-}
-
-function BreakdownChart({ stats, dimension }: { stats: Stats; dimension: (typeof dimensions)[number] }) {
-  const rows = toRows(dimension.pick(stats), dimension.labels);
-  return (
-    <ChartCard title={`Heures collectées ${dimension.title.toLowerCase()}`} description="Toutes les voix reçues, validées ou non.">
-      {rows.length === 0 ? (
-        <p className="max-w-prose text-muted">
-          Les voix reçues n’ont pas encore pu être classées par {dimension.noun}. Ce graphique se remplira avec les
-          prochains enregistrements.
-        </p>
-      ) : (
-        <>
-          <HoursBars
-            ordered={dimension.ordered}
-            rows={rows.map((row) => ({
-              key: row.key,
-              label: row.label,
-              value: row.recorded,
-              text: formatHours(row.recorded),
-            }))}
-          />
-          <DetailTable firstColumn={dimension.title.replace("Par ", "").replace(/^./, (c) => c.toUpperCase())} rows={rows} />
-        </>
-      )}
+    <ChartCard title={title}>
+      <HoursChart title={title} ordered={ordered} rows={rows} />
+      {rows.some((row) => row.recordings > 0) ? <DetailTable firstColumn={column} rows={rows} /> : null}
     </ChartCard>
   );
 }
@@ -176,37 +115,63 @@ function BreakdownChart({ stats, dimension }: { stats: Stats; dimension: (typeof
 function StatsFigures({ stats }: { stats: Stats }) {
   const percent =
     stats.hoursRecorded > 0 ? Math.round((stats.hoursValidated / stats.hoursRecorded) * 100) : 0;
-  const empty = stats.hoursRecorded === 0;
+  const empty = stats.recordings === 0;
+  const languages: Row[] = stats.languages.map((language) => ({
+    key: language.code,
+    label: language.name,
+    recorded: language.hoursRecorded,
+    validated: language.hoursValidated,
+    recordings: language.recordings,
+  }));
   return (
     <div className="flex flex-col gap-6">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatTile label="Heures collectées" value={formatHours(stats.hoursRecorded)}>
-          <p className="text-hint text-muted">Toutes les voix reçues</p>
-        </StatTile>
+        <StatTile label="Heures collectées" value={formatHours(stats.hoursRecorded)} />
         <StatTile label="Heures validées" value={formatHours(stats.hoursValidated)}>
-          <p className="text-hint font-semibold text-success-text">
-            {percent} % des heures collectées
-          </p>
+          <p className="text-hint font-semibold text-success-text">{percent} %</p>
           <ProgressBar
             value={stats.hoursValidated}
             max={stats.hoursRecorded}
             label="Part des heures collectées qui sont validées"
           />
         </StatTile>
-        <StatTile label="Enregistrements" value={counts.format(stats.recordings)}>
-          <p className="text-hint text-muted">Voix envoyées</p>
-        </StatTile>
-        <StatTile label="Contributeurs" value={counts.format(stats.contributors)}>
-          <p className="text-hint text-muted">Personnes qui ont enregistré</p>
-        </StatTile>
+        <StatTile label="Enregistrements" value={counts.format(stats.recordings)} />
+        <StatTile label="Contributeurs" value={counts.format(stats.contributors)} />
       </div>
-      {empty ? <GettingStarted /> : null}
-      {empty ? null : (
+      {empty ? (
+        <EmptyState
+          title="Aucune voix pour l’instant"
+          description="Publiez une mission : les voix et les graphiques apparaîtront ici."
+          actions={
+            <>
+              <SeeMissions />
+              <Link href="/admin/voix" className={buttonClasses({ variant: "secondary" })}>
+                Voir les voix
+              </Link>
+            </>
+          }
+        />
+      ) : (
         <>
-          <LanguageChart stats={stats} />
+          <ChartCard title="Heures par jour, 30 derniers jours">
+            <DailyChart
+              rows={stats.daily.map((day) => ({
+                date: day.date,
+                recorded: day.hoursRecorded,
+                validated: day.hoursValidated,
+              }))}
+            />
+          </ChartCard>
           <div className="grid items-start gap-6 lg:grid-cols-2">
+            <RowsChart title="Par langue" column="Langue" rows={languages} />
             {dimensions.map((dimension) => (
-              <BreakdownChart key={dimension.title} stats={stats} dimension={dimension} />
+              <RowsChart
+                key={dimension.title}
+                title={dimension.title}
+                column={dimension.column}
+                ordered={dimension.ordered}
+                rows={toRows(dimension.pick(stats), dimension.labels)}
+              />
             ))}
           </div>
         </>
@@ -251,10 +216,7 @@ async function StatsView() {
 export default function StatsPage() {
   return (
     <main className="flex flex-col gap-8 p-page">
-      <PageHeader
-        title="Statistiques"
-        description="Heures de voix collectées et validées par langue, région, genre, âge et parcours (sans compte ou Challenger), avec le nombre d’enregistrements."
-      />
+      <PageHeader title="Statistiques" />
       <Suspense fallback={<p role="status" className="text-muted">Chargement des chiffres…</p>}>
         <PermissionGate permission="dashboard:read" what="les statistiques">
           <StatsView />
@@ -263,4 +225,3 @@ export default function StatsPage() {
     </main>
   );
 }
-

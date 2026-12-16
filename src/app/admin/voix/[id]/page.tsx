@@ -8,10 +8,12 @@ import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { RetryButton } from "@/components/ui/retry-button";
 import { failureMessages } from "@/lib/api/failures";
+import { may } from "@/lib/auth/permissions";
 import { ageRangeLabels, genderLabels, labelOf, regionLabels } from "@/lib/labels";
 import { loadVoice, loadVoiceRights } from "@/lib/voices/data";
 import { formatDateTime, formatDuration } from "@/lib/voices/format";
 import { MissionImage } from "../../missions/_components/mission-image";
+import { FlagForm } from "../../moderation/_components/flag-form";
 import { ReviewControls } from "../_components/review-controls";
 import { TranscriptionForm } from "../_components/transcription-form";
 import { VoiceStatusBadge } from "../_components/voice-status-badge";
@@ -43,7 +45,7 @@ function Fact({ term, children }: { term: string; children: React.ReactNode }) {
 
 async function VoiceSheet({ params }: { params: Params }) {
   const { id } = await params;
-  const [result, rights] = await Promise.all([loadVoice(id), loadVoiceRights()]);
+  const [result, rights, canFlag] = await Promise.all([loadVoice(id), loadVoiceRights(), may("moderation:write")]);
 
   if (!result.ok) {
     if (result.failure === "missing") {
@@ -171,6 +173,13 @@ async function VoiceSheet({ params }: { params: Params }) {
             </p>
           )}
         </Card>
+
+        {canFlag && voice.status !== "retire" ? (
+          <Card className="flex flex-col gap-4">
+            <h2 className="text-heading font-bold text-text">Signaler</h2>
+            <FlagForm voiceId={voice.id} />
+          </Card>
+        ) : null}
       </div>
     </>
   );

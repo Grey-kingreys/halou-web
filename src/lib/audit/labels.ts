@@ -18,6 +18,7 @@ export const auditModules = [
   "Consignes",
   "Langues",
   "Enregistrements",
+  "Modération",
   "Jeu de données",
   "Sécurité",
 ] as const;

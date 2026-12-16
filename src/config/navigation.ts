@@ -13,6 +13,7 @@ export const adminNavigation: NavLink[] = [
   { href: "/admin/voix", label: "Voix", icon: "voices", permission: "recordings:read" },
   { href: "/admin/moderation", label: "Modération", icon: "moderation", permission: "moderation:read" },
   { href: "/admin/contributeurs", label: "Contributeurs", icon: "contributors", permission: "contributors:read" },
+  { href: "/admin/recompenses", label: "Récompenses", icon: "rewards", permission: "rewards:manage" },
   { href: "/admin/langues", label: "Langues", icon: "languages", permission: "dashboard:read" },
   { href: "/admin/donnees", label: "Données", icon: "export", permission: "dataset:export" },
   { href: "/admin/comptes", label: "Comptes", icon: "accounts", permission: "users:manage" },

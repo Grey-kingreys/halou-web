@@ -15,7 +15,7 @@ export const adminNavigation: NavLink[] = [
   { href: "/admin/contributeurs", label: "Contributeurs", icon: "contributors", permission: "contributors:read" },
   { href: "/admin/recompenses", label: "Récompenses", icon: "rewards", permission: "rewards:manage" },
   { href: "/admin/langues", label: "Langues", icon: "languages", permission: "dashboard:read" },
-  { href: "/admin/export", label: "Export", icon: "export", permission: "dataset:export" },
+  { href: "/admin/donnees", label: "Données", icon: "export", permission: "dataset:export" },
   { href: "/admin/comptes", label: "Comptes", icon: "accounts", permission: "users:manage" },
   { href: "/admin/roles", label: "Rôles", icon: "roles", permission: "users:manage" },
   { href: "/admin/journal", label: "Journal", icon: "journal", permission: "audit:read" },

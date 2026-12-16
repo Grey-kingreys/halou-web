@@ -15,6 +15,7 @@ import { getViewer } from "@/lib/auth/session";
 import { formatDateTime } from "@/lib/voices/format";
 import { AccountControls } from "./_components/account-controls";
 import { CreateAccountForm } from "./_components/create-account-form";
+import { ResendInvitation } from "./_components/resend-invitation";
 
 export const metadata: Metadata = {
   title: "Comptes",
@@ -113,9 +114,21 @@ function AccountRow({ account, roles, own }: { account: Account; roles: string[]
           {account.lastLoginAt ? `Dernière connexion le ${formatDateTime(account.lastLoginAt)}` : "Jamais connecté"}
         </p>
         <div className="xl:w-32 xl:shrink-0">
-          <Pill tone={account.isActive ? "success" : "neutral"}>{account.isActive ? "Actif" : "Désactivé"}</Pill>
+          {account.invitationPending ? (
+            <Pill tone="warning">Invitation en attente</Pill>
+          ) : (
+            <Pill tone={account.isActive ? "success" : "neutral"}>{account.isActive ? "Actif" : "Désactivé"}</Pill>
+          )}
         </div>
       </div>
+      {account.invitationPending ? (
+        <div className="flex flex-col gap-2">
+          <p className="text-hint text-muted">
+            Cette personne n’a pas encore choisi son mot de passe. Si elle n’a rien reçu, renvoyez-lui l’invitation.
+          </p>
+          <ResendInvitation id={account.id} email={account.email} name={account.fullName} />
+        </div>
+      ) : null}
       {own ? (
         <p className="text-hint text-muted">
           C’est votre compte : vous ne pouvez pas changer votre propre rôle ni le désactiver.
@@ -172,7 +185,7 @@ async function AccountList({ searchParams }: { searchParams: SearchParams }) {
             description={
               filtered
                 ? "Essayez un autre nom, un autre rôle, ou effacez les filtres pour revoir tous les comptes."
-                : "Ajoutez le premier compte ci-dessus : nom, email, rôle et mot de passe de départ."
+                : "Ajoutez le premier compte ci-dessus : nom, email et rôle : la personne reçoit un lien par email pour choisir son mot de passe."
             }
             actions={
               filtered ? (

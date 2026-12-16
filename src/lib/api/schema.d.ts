@@ -415,7 +415,7 @@ export interface paths {
         };
         /**
          * List Validation Tasks
-         * @description Voix d'autres personnes à écouter puis juger d'un geste (oui / non).
+         * @description Voix d'autres personnes à écouter puis juger d'un geste (oui / non). Réservé aux comptes Challenger.
          */
         get: operations["list_validation_tasks_api_v1_validation_tasks_get"];
         put?: never;
@@ -435,7 +435,7 @@ export interface paths {
         };
         /**
          * Get Recording Audio
-         * @description Audio d'une voix : pour son auteur, ou pour une écoute de validation dans la même langue.
+         * @description Audio d'une voix : pour son auteur, ou pour un compte Challenger qui l'écoute dans la même langue.
          */
         get: operations["get_recording_audio_api_v1_recordings__recording_id__audio_get"];
         put?: never;
@@ -854,10 +854,10 @@ export interface paths {
         };
         /**
          * List Flagged Recordings
-         * @description Voix signalées : celles signalées à la main d'abord, puis les plus récentes.
+         * @description Flagged voices: those flagged by hand first, then the most recent ones.
          *
-         *     Une voix est signalée quand ses avis sont partagés (voix encore en attente avec au moins un « oui » et un
-         *     « non ») ou quand un administrateur l'a signalée. `status=traite` liste celles déjà gardées ou retirées.
+         *     A voice is flagged when its votes are split (a voice still pending with at least one "yes" and one "no") or
+         *     when an administrator flagged it. `status=traite` lists those already kept or removed.
          */
         get: operations["list_flagged_recordings_api_v1_admin_moderation_recordings_get"];
         put?: never;
@@ -879,7 +879,7 @@ export interface paths {
         put?: never;
         /**
          * Flag Recording
-         * @description Signale une voix à la main, avec un motif. Tracé au journal.
+         * @description Flag a voice by hand, with a reason. Recorded in the audit log.
          */
         post: operations["flag_recording_api_v1_admin_moderation_recordings__recording_id__flags_post"];
         delete?: never;
@@ -899,9 +899,9 @@ export interface paths {
         put?: never;
         /**
          * Resolve Flagged Recording
-         * @description Garde ou retire une voix signalée et ferme ses signalements. Tracé au journal.
+         * @description Keep or remove a flagged voice and close its flags. Recorded in the audit log.
          *
-         *     Retirer a le même effet que le retrait par son auteur : l'audio est supprimé et la voix n'est plus jamais exportée.
+         *     Removing has the same effect as a withdrawal by its author: the audio is deleted and the voice is never exported.
          */
         post: operations["resolve_flagged_recording_api_v1_admin_moderation_recordings__recording_id__resolution_post"];
         delete?: never;
@@ -919,7 +919,7 @@ export interface paths {
         };
         /**
          * List Suspicious Contributors
-         * @description Comptes suspects : volume anormal en un jour, taux de rejet élevé ou voix de durée quasi identique en série.
+         * @description Suspicious accounts: abnormal volume in one day, high rejection rate or a run of nearly identical lengths.
          */
         get: operations["list_suspicious_contributors_api_v1_admin_moderation_contributors_get"];
         put?: never;
@@ -939,7 +939,7 @@ export interface paths {
         };
         /**
          * List Validator Pairs
-         * @description Validateurs croisés : paires qui donnent surtout leurs « oui » aux voix l'une de l'autre.
+         * @description Cross validators: pairs who mostly give their "yes" votes to each other's voices.
          */
         get: operations["list_validator_pairs_api_v1_admin_moderation_validator_pairs_get"];
         put?: never;
@@ -1634,19 +1634,19 @@ export interface components {
         };
         /**
          * FlagDecision
-         * @description Décision de modération sur une voix signalée.
+         * @description Moderation decision on a flagged voice.
          * @enum {string}
          */
         FlagDecision: "garder" | "retirer";
         /**
          * FlagReason
-         * @description Pourquoi une voix est signalée.
+         * @description Why a voice is flagged.
          * @enum {string}
          */
         FlagReason: "avis_partages" | "signalement";
         /**
          * FlagResolutionIn
-         * @description Décision sur une voix signalée : la garder, ou la retirer (audio supprimé, jamais exportée).
+         * @description Decision on a flagged voice: keep it, or remove it (audio deleted, never exported).
          */
         FlagResolutionIn: {
             decision: components["schemas"]["FlagDecision"];
@@ -1655,13 +1655,13 @@ export interface components {
         };
         /**
          * FlagStatus
-         * @description État d'une voix signalée.
+         * @description State of a flagged voice.
          * @enum {string}
          */
         FlagStatus: "ouvert" | "traite";
         /**
          * FlaggedRecordingOut
-         * @description Voix signalée, avec les raisons et l'historique de ses signalements.
+         * @description Flagged voice, with its reasons and the history of its flags.
          */
         FlaggedRecordingOut: {
             recording: components["schemas"]["RecordingAdminOut"];
@@ -2295,7 +2295,7 @@ export interface components {
         };
         /**
          * RecordingFlagIn
-         * @description Signalement manuel d'une voix par un administrateur.
+         * @description Manual flag on a voice by an administrator.
          */
         RecordingFlagIn: {
             /**
@@ -2306,7 +2306,7 @@ export interface components {
         };
         /**
          * RecordingFlagOut
-         * @description Un signalement et, une fois traité, la décision prise.
+         * @description A flag and, once resolved, the decision made.
          */
         RecordingFlagOut: {
             /** Id */
@@ -2488,13 +2488,13 @@ export interface components {
         };
         /**
          * SuspicionReason
-         * @description Raison pour laquelle un compte de contributeur paraît suspect, de la plus grave à la moins grave.
+         * @description Why a contributor account looks suspicious, from the most to the least serious.
          * @enum {string}
          */
         SuspicionReason: "volume_journalier" | "taux_de_rejet" | "durees_identiques";
         /**
          * SuspiciousContributorOut
-         * @description Contributeur dont l'activité paraît anormale, avec les chiffres qui le montrent.
+         * @description Contributor whose activity looks abnormal, with the figures that show it.
          */
         SuspiciousContributorOut: {
             /** Contributorid */
@@ -2714,7 +2714,7 @@ export interface components {
         };
         /**
          * ValidatorPairOut
-         * @description Deux contributeurs qui disent surtout « oui » aux voix l'un de l'autre.
+         * @description Two contributors who mostly say "yes" to each other's voices.
          */
         ValidatorPairOut: {
             /** Contributora */
@@ -4063,6 +4063,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description Droits insuffisants pour cette action. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Données fournies invalides : le détail des champs est dans `details.errors`. */
             422: {
                 headers: {
@@ -4192,6 +4201,15 @@ export interface operations {
             };
             /** @description Authentification absente, invalide ou expirée. */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Droits insuffisants pour cette action. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

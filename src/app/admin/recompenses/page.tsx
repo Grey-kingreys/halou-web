@@ -64,7 +64,7 @@ function points(value: number): string {
 function OfferRow({ offer }: { offer: RewardOffer }) {
   const soldOut = offer.stock === 0;
   return (
-    <li className="flex flex-col gap-3 border-b border-border py-4 last:border-b-0 md:flex-row md:items-center">
+    <li className="flex flex-col gap-3 border-b border-border py-4 last:border-b-0 xl:flex-row xl:items-center xl:gap-4">
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <Link href={`/admin/recompenses/offres/${offer.id}`} className={linkClasses}>
           {offer.title}
@@ -74,16 +74,18 @@ function OfferRow({ offer }: { offer: RewardOffer }) {
           {offer.operator ? ` · ${operatorLabels[offer.operator]}` : ""} · {offer.displayValue}
         </p>
       </div>
-      <p className="tabular-nums md:w-32 md:shrink-0 md:text-right">{points(offer.costPoints)}</p>
-      <p className="text-hint text-muted md:w-40 md:shrink-0 md:text-right">
-        {offer.stock === null ? "Sans limite" : `${counts.format(offer.stock)} restant${offer.stock > 1 ? "s" : ""}`}
-      </p>
-      <div className="md:w-28 md:shrink-0 md:text-right">
-        {soldOut && offer.isActive ? (
-          <Pill tone="danger">Épuisée</Pill>
-        ) : (
-          <Pill tone={offer.isActive ? "success" : "neutral"}>{offer.isActive ? "Visible" : "Cachée"}</Pill>
-        )}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 xl:flex-nowrap xl:shrink-0">
+        <p className="whitespace-nowrap tabular-nums xl:w-32 xl:text-right">{points(offer.costPoints)}</p>
+        <p className="whitespace-nowrap text-hint text-muted xl:w-32 xl:text-right">
+          {offer.stock === null ? "Sans limite" : `${counts.format(offer.stock)} restant${offer.stock > 1 ? "s" : ""}`}
+        </p>
+        <div className="xl:w-32 xl:text-right">
+          {soldOut && offer.isActive ? (
+            <Pill tone="danger">Épuisée</Pill>
+          ) : (
+            <Pill tone={offer.isActive ? "success" : "neutral"}>{offer.isActive ? "Visible" : "Cachée"}</Pill>
+          )}
+        </div>
       </div>
     </li>
   );
@@ -131,7 +133,7 @@ function StatusSwitch({ status }: { status: RedemptionStatus }) {
 
 function RedemptionRow({ item }: { item: Redemption }) {
   return (
-    <li className="flex flex-col gap-4 border-b border-border pt-5 pb-6 last:border-b-0 xl:flex-row xl:items-start">
+    <li className="flex flex-col gap-4 border-b border-border py-6 last:border-b-0 xl:flex-row xl:items-start">
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className="font-semibold text-text">
           {item.offerTitle}
@@ -144,7 +146,7 @@ function RedemptionRow({ item }: { item: Redemption }) {
         </p>
         {item.decisionNote ? <p className="text-hint text-text">« {item.decisionNote} »</p> : null}
       </div>
-      <div className="xl:w-80 xl:shrink-0">
+      <div className="xl:flex xl:w-72 xl:shrink-0 xl:justify-end">
         {item.status === "en_attente" ? (
           <RedemptionDecision redemptionId={item.id} points={item.points} />
         ) : (

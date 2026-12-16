@@ -37,6 +37,7 @@ export function OfferForm({ offer }: { offer?: OfferValues }) {
   return (
     <form onSubmit={onSubmit} className="flex max-w-form flex-col gap-6">
       {offer ? <input type="hidden" name="offerId" value={offer.id} /> : null}
+      {offer ? <input type="hidden" name="initialStock" value={offer.stock === null ? "" : String(offer.stock)} /> : null}
       <TextField
         name="title"
         label="Nom de l’offre"
@@ -99,9 +100,12 @@ export function OfferForm({ offer }: { offer?: OfferValues }) {
           pendingLabel="Enregistrement…"
           pending={pending}
         />
-        <Link href="/admin/recompenses" className={buttonClasses({ variant: "secondary" })}>
-          {offer ? "Revenir aux récompenses" : "Annuler"}
-        </Link>
+        {/* The edit page already has its way back in its header */}
+        {offer ? null : (
+          <Link href="/admin/recompenses" className={buttonClasses({ variant: "secondary" })}>
+            Annuler
+          </Link>
+        )}
       </div>
       <FormMessage state={state} />
     </form>

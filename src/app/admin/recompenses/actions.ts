@@ -86,16 +86,23 @@ export async function createOffer(_previous: ActionState, formData: FormData): P
   redirect(`/admin/recompenses/offres/${created.data.id}?created=1`);
 }
 
-/** Saves the changes of an offer. Past exchange requests keep their own title and value. */
+/**
+ * Saves the changes of an offer. Past exchange requests keep their own title and value.
+ * The stock is sent only when the administrator changed it, so requests made while the form was open still count.
+ */
 export async function updateOffer(_previous: ActionState, formData: FormData): Promise<ActionState> {
   const id = String(formData.get("offerId") ?? "");
   const read = readOffer(formData);
   if ("fields" in read) return failure(FIX_FIELDS, read.fields);
+  const initialRaw = String(formData.get("initialStock") ?? "");
+  const initialStock = initialRaw ? Number.parseInt(initialRaw, 10) : null;
+  const { stock, ...unchangedStock } = read.offer;
+  const body = stock === initialStock ? unchangedStock : read.offer;
   const saved = await runAdminWrite(
     (api) =>
       api.PATCH("/api/v1/admin/rewards/offers/{offer_id}", {
         params: { path: { offer_id: id } },
-        body: read.offer,
+        body,
       }),
     MESSAGES,
   );

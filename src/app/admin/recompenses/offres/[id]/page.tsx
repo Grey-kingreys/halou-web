@@ -30,18 +30,30 @@ function BackToRewards() {
 async function Offer({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   const [{ id }, { created }] = await Promise.all([params, searchParams]);
   const result = await loadOffers();
-  if (!result.ok) return <LoadFailure failure={result.failure} subject="cette offre" />;
+  if (!result.ok) {
+    return (
+      <>
+        <PageHeader title="Offre" actions={<BackToRewards />} />
+        <LoadFailure failure={result.failure} subject="cette offre" />
+      </>
+    );
+  }
   const offer = result.data.find((candidate) => candidate.id === id);
   if (!offer) {
     return (
-      <Notice tone="info" title="Cette offre n’existe plus" action={<BackToRewards />}>
-        Elle a peut-être été supprimée. Retrouvez les offres disponibles dans la page des récompenses.
-      </Notice>
+      <>
+        <PageHeader title="Offre" />
+        <Notice tone="info" title="Cette offre n’existe plus" action={<BackToRewards />}>
+          Elle a peut-être été supprimée. Retrouvez les offres disponibles dans la page des récompenses.
+        </Notice>
+      </>
     );
   }
 
   return (
     <div className="flex flex-col gap-8">
+      {/* Keep amounts such as « 5 000 GNF » on one line */}
+      <PageHeader title={offer.title.replace(/(\d) (?=\d{3}\b)/g, "$1 ")} actions={<BackToRewards />} />
       {created ? (
         <p role="status" className="font-semibold text-success-text">
           L’offre est ajoutée. Rendez-la visible quand elle est prête.
@@ -73,7 +85,6 @@ async function Offer({ params, searchParams }: { params: Params; searchParams: S
 export default function OfferPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   return (
     <main className="flex flex-col gap-8 p-page">
-      <PageHeader title="Fiche d’une offre" actions={<BackToRewards />} />
       <Suspense fallback={<p role="status" className="text-muted">Chargement de l’offre…</p>}>
         <PermissionGate permission="rewards:manage" what="les récompenses">
           <Offer params={params} searchParams={searchParams} />

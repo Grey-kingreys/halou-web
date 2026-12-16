@@ -1,4 +1,4 @@
-export type NavIconName = "stats" | "missions" | "voices" | "languages" | "export" | "home" | "contributors" | "accounts" | "roles" | "journal";
+export type NavIconName = "stats" | "missions" | "voices" | "languages" | "export" | "home" | "contributors" | "accounts" | "roles" | "journal" | "moderation";
 
 // Same grid (24), same stroke, currentColor: they follow the text color.
 const paths: Record<NavIconName, string[]> = {
@@ -12,6 +12,7 @@ const paths: Record<NavIconName, string[]> = {
   accounts: ["M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", "M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"],
   roles: ["M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z", "M9 12l2 2 4-4"],
   journal: ["M6 3h12v18H6z", "M9 8h6", "M9 12h6", "M9 16h4"],
+  moderation: ["M12 3l9.5 17h-19L12 3z", "M12 10v4", "M12 17h.01"],
 };
 
 /** Decorative line icon, sized by the icon token and aligned with the label. */

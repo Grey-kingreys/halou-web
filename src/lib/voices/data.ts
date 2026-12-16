@@ -40,7 +40,8 @@ export type VoiceRights = {
   canReview: boolean;
 };
 
-function indexByPrompt(missions: Mission[]): Map<string, Mission> {
+/** Mission of each instruction, by the id of the instruction. */
+export function indexByPrompt(missions: Mission[]): Map<string, Mission> {
   const index = new Map<string, Mission>();
   for (const mission of missions) {
     for (const prompt of mission.prompts) index.set(prompt.id, mission);

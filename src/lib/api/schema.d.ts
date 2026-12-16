@@ -511,6 +511,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/exports/dataset.zip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Dataset Archive
+         * @description Jeu de données en ZIP : `audio/` (fichiers des voix), `metadata.csv` et `README.md`.
+         *
+         *     `metadata.csv` est un CSV standard (« , », UTF-8) : le manifeste du CSV précédé de la colonne `file_name`
+         *     (chemin du fichier dans l'archive, format « audiofolder » de Hugging Face). Un fichier audio absent du disque est
+         *     ignoré et compté dans `README.md`. Les voix retirées ne sont jamais exportées. Chaque export est tracé au journal.
+         */
+        get: operations["export_dataset_archive_api_v1_admin_exports_dataset_zip_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/languages": {
         parameters: {
             query?: never;
@@ -1402,6 +1426,24 @@ export interface components {
             appVersion?: string | null;
         };
         /**
+         * DailyStats
+         * @description Volumes d'une journée, selon la date de création des voix.
+         */
+        DailyStats: {
+            /**
+             * Date
+             * Format: date
+             * @description Jour (AAAA-MM-JJ).
+             */
+            date: string;
+            /** Recordings */
+            recordings: number;
+            /** Hoursrecorded */
+            hoursRecorded: number;
+            /** Hoursvalidated */
+            hoursValidated: number;
+        };
+        /**
          * DashboardOut
          * @description Vue d'ensemble : volumes et équilibre des voix (âge, genre, région).
          */
@@ -1441,6 +1483,11 @@ export interface components {
             };
             /** @description Enregistrements et heures (collectées, validées) par ligne. */
             breakdowns: components["schemas"]["Breakdowns"];
+            /**
+             * Daily
+             * @description Les 30 derniers jours, du plus ancien à aujourd'hui, jours sans voix compris (à 0).
+             */
+            daily: components["schemas"]["DailyStats"][];
         };
         /**
          * ErrorDetail
@@ -3989,6 +4036,74 @@ export interface operations {
                 };
                 content: {
                     "text/csv": unknown;
+                };
+            };
+            /** @description Authentification absente, invalide ou expirée. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Droits insuffisants pour cette action. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Données fournies invalides : le détail des champs est dans `details.errors`. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Trop de requêtes : quota dépassé. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Erreur interne du serveur. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    export_dataset_archive_api_v1_admin_exports_dataset_zip_get: {
+        parameters: {
+            query?: {
+                languageCode?: string | null;
+                status?: components["schemas"]["RecordingStatus"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": unknown;
                 };
             };
             /** @description Authentification absente, invalide ou expirée. */

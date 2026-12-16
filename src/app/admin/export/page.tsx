@@ -55,8 +55,8 @@ async function DownloadProblem({
   return (
     <Notice tone="danger" title="Le téléchargement n’a pas pu démarrer">
       {erreur === "unreachable"
-        ? "Vérifiez votre connexion internet, puis cliquez à nouveau sur « Télécharger l’export »."
-        : "Un problème est survenu de notre côté. Cliquez à nouveau sur « Télécharger l’export » dans un instant."}
+        ? "Vérifiez votre connexion internet, puis cliquez à nouveau sur le bouton de téléchargement."
+        : "Un problème est survenu de notre côté. Cliquez à nouveau sur le bouton de téléchargement dans un instant."}
     </Notice>
   );
 }
@@ -73,22 +73,24 @@ async function ExportForm() {
       : []),
   ];
   return (
-    <Card>
+    <Card className="max-w-content">
       <form
         action="/admin/export/download"
         method="get"
-        className="flex flex-col gap-4"
+        className="flex flex-col gap-6"
       >
         <SelectField
           name="langue"
           label="Langue"
-          hint="Choisissez une langue ou gardez toutes les langues."
           options={languageOptions}
           defaultValue=""
         />
-        <div>
-          <Button type="submit" size="lg">
-            Télécharger l’export
+        <div className="flex flex-wrap gap-3">
+          <Button type="submit" name="format" value="zip" size="lg">
+            Télécharger avec les audios (ZIP)
+          </Button>
+          <Button type="submit" name="format" value="csv" variant="secondary" size="lg">
+            CSV seul
           </Button>
         </div>
       </form>
@@ -101,42 +103,21 @@ export default function ExportPage({
 }: PageProps<"/admin/export">) {
   return (
     <main className="flex flex-col gap-8 p-page">
-      <PageHeader
-        title="Export"
-        description="Téléchargez la liste des enregistrements validés, prête à être utilisée ou publiée."
-      />
+      <PageHeader title="Export" description="Voix validées uniquement." />
       <Suspense fallback={null}>
         <DownloadProblem searchParams={searchParams} />
       </Suspense>
       <Suspense fallback={null}>
         <PermissionGate permission="dataset:export" what="l’export">
-          <div className="grid max-w-content gap-6 lg:grid-cols-2">
-            <Card className="flex flex-col gap-3">
-              <h2 className="text-heading font-bold">
-                Ce que contient le fichier
-              </h2>
-              <ul className="flex list-disc flex-col gap-2 pl-6 text-text">
-                <li>Un fichier CSV à enregistrer sur votre ordinateur.</li>
-                <li>
-                  Les enregistrements validés uniquement, c’est-à-dire approuvés
-                  par d’autres locuteurs de la même langue.
-                </li>
-                <li>
-                  Une ligne par enregistrement : la langue, la phrase prononcée
-                  et le profil de la personne qui parle, sans son nom.
-                </li>
-              </ul>
-            </Card>
-            <Suspense
-              fallback={
-                <p role="status" className="text-muted">
-                  Chargement des langues…
-                </p>
-              }
-            >
-              <ExportForm />
-            </Suspense>
-          </div>
+          <Suspense
+            fallback={
+              <p role="status" className="text-muted">
+                Chargement des langues…
+              </p>
+            }
+          >
+            <ExportForm />
+          </Suspense>
         </PermissionGate>
       </Suspense>
     </main>

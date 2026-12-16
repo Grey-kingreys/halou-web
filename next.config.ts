@@ -20,6 +20,10 @@ const nextConfig: NextConfig = {
     if (!apiBaseUrl) return [];
     return [{ source: "/media/:path*", destination: `${apiBaseUrl}/media/:path*` }];
   },
+  // The "Export" page became "Données": keep the old address working for bookmarks.
+  async redirects() {
+    return [{ source: "/admin/export", destination: "/admin/donnees", permanent: true }];
+  },
   turbopack: {
     rules: {
       "*.css": {

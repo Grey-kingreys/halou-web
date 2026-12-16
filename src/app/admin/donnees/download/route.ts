@@ -1,16 +1,19 @@
 import { redirect } from "next/navigation";
 import type { NextRequest } from "next/server";
 import { callApi } from "@/lib/api/client";
+import { apiFilters, datasetFiltersOf, datasetQuery } from "@/lib/dataset/filters";
 
 /**
- * Streams the validated recordings from the API to the browser, as a ZIP with the audio
- * files (default) or as the CSV alone, so the access token never leaves the server.
- * Failures go back to the export page with a reason the page turns into a human message.
+ * Streams the voices matching the filters of the "Données" page from the API to the browser,
+ * as a ZIP with the audio files (default) or as the CSV alone, so the access token never
+ * leaves the server. Failures go back to the page, with the same filters and a reason the
+ * page turns into a human message.
  */
 export async function GET(request: NextRequest) {
-  const language = request.nextUrl.searchParams.get("langue") || undefined;
-  const csv = request.nextUrl.searchParams.get("format") === "csv";
-  const query = language ? { languageCode: language } : {};
+  const params = request.nextUrl.searchParams;
+  const filters = datasetFiltersOf(Object.fromEntries(params));
+  const csv = params.get("format") === "csv";
+  const query = apiFilters(filters);
 
   const result = await callApi((api) =>
     csv
@@ -19,8 +22,9 @@ export async function GET(request: NextRequest) {
   );
 
   if (!result.ok || !result.data) {
-    const reason = result.ok ? "failed" : result.failure;
-    redirect(`/admin/export?erreur=${reason}`);
+    const back = datasetQuery(filters);
+    back.set("erreur", result.ok ? "failed" : result.failure);
+    redirect(`/admin/donnees?${back.toString()}`);
   }
 
   const headers = new Headers({

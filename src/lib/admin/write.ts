@@ -7,7 +7,7 @@ export type AdminWrite<T> = { ok: true; data: T } | { ok: false; message: string
 const NETWORK_MESSAGE = "Connexion impossible. Vérifiez votre connexion internet, puis réessayez.";
 
 /** Message of the API when it is meant to be read (French, written for the user). */
-function apiMessage(error: unknown): string | null {
+export function apiMessage(error: unknown): string | null {
   const details = (error as { error?: { details?: { errors?: { msg?: unknown }[] } } } | undefined)?.error?.details;
   // A refused field comes with its own sentence ("Le mot de passe doit contenir..."): more useful than the general one.
   const fieldMessages = (details?.errors ?? []).map((item) => item.msg).filter((msg): msg is string => typeof msg === "string");

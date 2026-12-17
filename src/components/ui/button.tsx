@@ -3,8 +3,10 @@ import type { ButtonHTMLAttributes } from "react";
 export type ButtonVariant = "primary" | "secondary" | "ghost";
 export type ButtonSize = "sm" | "md" | "lg";
 
+// A label longer than the screen wraps inside the button (which then grows) instead of being cut;
+// in a wrapping group the whole button moves to the next line first.
 const base =
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex max-w-full items-center justify-center gap-2 text-center rounded-control font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60";
 
 // Each variant is delimited by a single means: fill, border or nothing (ghost).
 const variants: Record<ButtonVariant, string> = {
@@ -13,11 +15,11 @@ const variants: Record<ButtonVariant, string> = {
   ghost: "text-text hover:bg-neutral-soft",
 };
 
-// Heights come from the touch tokens: sm 32px, md 40px, lg 48px.
+// Minimum heights come from the touch tokens (48px for every size): sizes differ by padding and text.
 const sizes: Record<ButtonSize, string> = {
-  sm: "h-control-sm px-3 text-hint",
-  md: "h-control px-4 text-body",
-  lg: "h-control-lg px-6 text-body",
+  sm: "min-h-control-sm px-3 py-2 text-hint",
+  md: "min-h-control px-4 py-2 text-body",
+  lg: "min-h-control-lg px-6 py-2 text-body",
 };
 
 /** Classes of a button, also applied to links that look like buttons. */

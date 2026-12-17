@@ -31,7 +31,8 @@ export function PasswordField({ name, label, hint, error, ...props }: PasswordFi
           type="button"
           aria-pressed={visible}
           onClick={() => setVisible((value) => !value)}
-          className={`${buttonClasses({ variant: "ghost", size: "sm" })} absolute top-1 right-1`}
+          // Full height of the field, so the button keeps a 48px target without sticking out.
+          className={`${buttonClasses({ variant: "ghost", size: "sm" })} absolute inset-y-0 right-0`}
         >
           {visible ? "Masquer" : "Afficher"}
         </button>

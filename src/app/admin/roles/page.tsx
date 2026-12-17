@@ -33,7 +33,7 @@ async function RoleList({ searchParams }: { searchParams: SearchParams }) {
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <Link
                 href={`/admin/roles/${role.id}`}
-                className="font-semibold text-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="inline-flex min-h-control items-center font-semibold text-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 {role.name}
               </Link>

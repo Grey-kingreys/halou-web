@@ -22,7 +22,7 @@ function LanguageRow({ language }: { language: AdminLanguage }) {
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <Link
           href={`/admin/langues/${language.code}`}
-          className="font-semibold text-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="inline-flex min-h-control items-center font-semibold text-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           {language.name}
         </Link>
@@ -37,7 +37,7 @@ function LanguageRow({ language }: { language: AdminLanguage }) {
             preload="none"
             src={language.nameAudioUrl}
             aria-label={`Écouter le nom de la langue ${language.name}`}
-            className="w-full"
+            className="min-h-control w-full"
           />
         ) : (
           <p className="font-semibold text-danger">Audio du nom manquant</p>

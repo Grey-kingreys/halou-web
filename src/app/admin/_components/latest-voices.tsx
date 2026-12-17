@@ -38,7 +38,7 @@ export async function LatestVoices() {
                 <div className="flex min-w-0 flex-col gap-1">
                   <Link
                     href={`/admin/voix/${voice.id}`}
-                    className="truncate font-semibold text-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                    className="inline-flex min-h-control items-center font-semibold break-words text-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                   >
                     {mission?.title ?? "Mission supprimée"}
                   </Link>
@@ -64,7 +64,7 @@ export async function LatestVoices() {
       <div>
         <Link
           href="/admin/voix"
-          className="font-semibold text-brand underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="inline-flex min-h-control items-center font-semibold text-brand underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           Voir toutes les voix
         </Link>

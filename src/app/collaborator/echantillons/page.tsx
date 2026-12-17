@@ -96,7 +96,7 @@ async function Samples({ searchParams }: { searchParams: SearchParams }) {
                 preload="none"
                 src={`/collaborator/echantillons/${sample.id}/audio`}
                 aria-label={`Écouter la voix ${index + 1} en ${language.name}`}
-                className="w-full max-w-form"
+                className="min-h-control w-full max-w-form"
               />
             </li>
           ))}

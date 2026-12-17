@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Button, buttonClasses } from "@/components/ui/button";
+import { FilterBar } from "@/components/admin/filter-bar";
+import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SelectField } from "@/components/ui/field";
 import { Notice } from "@/components/ui/notice";
@@ -60,7 +61,7 @@ function MissionRow({
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <Link
           href={`/admin/missions/${mission.id}`}
-          className="font-semibold text-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="inline-flex min-h-control items-center font-semibold text-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           {mission.title}
         </Link>
@@ -103,7 +104,7 @@ function Filters({
   language: string;
 }) {
   return (
-    <form method="get" className="flex flex-wrap items-end gap-4">
+    <FilterBar resetHref="/admin/missions" active={Boolean(status || language)}>
       <div className="w-full md:w-56">
         <SelectField
           name="status"
@@ -123,17 +124,7 @@ function Filters({
           ]}
         />
       </div>
-      <div className="flex gap-3">
-        <Button type="submit" variant="secondary">
-          Filtrer
-        </Button>
-        {status || language ? (
-          <Link href="/admin/missions" className={buttonClasses({ variant: "secondary" })}>
-            Effacer les filtres
-          </Link>
-        ) : null}
-      </div>
-    </form>
+    </FilterBar>
   );
 }
 

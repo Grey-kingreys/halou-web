@@ -73,32 +73,40 @@ export function RoleForm({ action, catalog, role, editableName, locked, submitLa
         {groupsOf(catalog).map(([group, items]) => (
           <fieldset key={group} className="flex flex-col gap-3">
             <legend className="text-body font-bold text-text">{group}</legend>
-            <ul className="flex flex-col gap-3">
+            <ul className="flex flex-col gap-2">
               {items.map((item) => {
                 const id = `permission-${item.code.replace(/[^a-z]/g, "-")}`;
                 const forced = locked;
                 const unavailable = item.reserved && !locked;
                 const on = forced || (!unavailable && checked.has(item.code));
                 return (
-                  <li key={item.code} className="flex items-start gap-3">
-                    <input
-                      id={id}
-                      type="checkbox"
-                      name={forced || unavailable ? undefined : "permissions"}
-                      value={item.code}
-                      checked={on}
-                      disabled={forced || unavailable}
-                      onChange={(event) => toggle(item.code, event.target.checked)}
-                      className="mt-1 size-4 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-                    />
-                    <label htmlFor={id} className="flex flex-col">
-                      <span className="flex flex-wrap items-center gap-2 font-medium text-text">
-                        {item.label}
-                        {item.sensitive ? <Pill tone="warning">Données sensibles</Pill> : null}
-                      </span>
-                      <span className="text-hint text-muted">
-                        {item.description}
-                        {unavailable && !item.description.includes("Réservée") ? " Réservée au Super-administrateur." : ""}
+                  <li key={item.code}>
+                    {/* The whole line (box and words) is the target, at least 48px high. */}
+                    <label
+                      htmlFor={id}
+                      className={`flex min-h-control items-start gap-3 py-1 ${
+                        forced || unavailable ? "cursor-not-allowed" : "cursor-pointer"
+                      }`}
+                    >
+                      <input
+                        id={id}
+                        type="checkbox"
+                        name={forced || unavailable ? undefined : "permissions"}
+                        value={item.code}
+                        checked={on}
+                        disabled={forced || unavailable}
+                        onChange={(event) => toggle(item.code, event.target.checked)}
+                        className="mt-1 size-4 shrink-0 accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed"
+                      />
+                      <span className="flex flex-col">
+                        <span className="flex flex-wrap items-center gap-2 font-medium text-text">
+                          {item.label}
+                          {item.sensitive ? <Pill tone="warning">Données sensibles</Pill> : null}
+                        </span>
+                        <span className="text-hint text-muted">
+                          {item.description}
+                          {unavailable && !item.description.includes("Réservée") ? " Réservée au Super-administrateur." : ""}
+                        </span>
                       </span>
                     </label>
                   </li>

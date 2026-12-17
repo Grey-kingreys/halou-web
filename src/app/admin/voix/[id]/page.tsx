@@ -90,7 +90,7 @@ async function VoiceSheet({ params }: { params: Params }) {
               preload="metadata"
               src={`/admin/voix/${voice.id}/audio`}
               aria-label={`Écouter la voix en ${languageName}`}
-              className="w-full max-w-form"
+              className="min-h-control w-full max-w-form"
             />
           ) : (
             <p className="text-muted">Votre rôle ne permet pas d’écouter les voix.</p>

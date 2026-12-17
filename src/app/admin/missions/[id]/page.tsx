@@ -71,7 +71,7 @@ function LanguageRow({
           controls
           src={prompt.audioUrl}
           aria-label={`Écouter la consigne en ${language.name}`}
-          className="w-full max-w-form"
+          className="min-h-control w-full max-w-form"
         />
       ) : (
         <p className="font-semibold text-danger">La consigne audio en {language.name} manque.</p>
@@ -81,7 +81,7 @@ function LanguageRow({
       ) : null}
       {canWrite ? (
         <details className="flex flex-col gap-3">
-          <summary className="cursor-pointer text-hint font-semibold text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+          <summary className="min-h-control cursor-pointer py-3 text-hint font-semibold text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
             {prompt?.audioUrl ? "Remplacer la consigne audio" : "Ajouter la consigne audio"}
           </summary>
           <div className="pt-3">

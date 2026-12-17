@@ -59,7 +59,7 @@ export function TextField({ name, label, hint, error, ...props }: TextFieldProps
         name={name}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, hint, error)}
-        className={`${controlClasses} ${props.type === "file" ? "py-2" : "h-control"}`}
+        className={`${controlClasses} ${props.type === "file" ? "min-h-control py-2" : "h-control"}`}
         {...props}
       />
     </FieldFrame>

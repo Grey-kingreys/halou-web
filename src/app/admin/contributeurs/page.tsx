@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { FilterBar } from "@/components/admin/filter-bar";
 import { LoadFailure } from "@/components/admin/load-failure";
 import { Pager } from "@/components/admin/pager";
 import { PermissionGate } from "@/components/admin/permission-gate";
-import { Button, buttonClasses } from "@/components/ui/button";
+import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SelectField } from "@/components/ui/field";
 import { PageHeader } from "@/components/ui/page-header";
@@ -59,9 +60,9 @@ function optionsOf(labels: Record<string, string>, skip: string[] = ["inconnu"])
 }
 
 function FilterForm({ filters, languages }: { filters: Filters; languages: { code: string; name: string }[] }) {
-  const active = filters.language || filters.region || filters.gender || filters.age;
+  const active = Boolean(filters.language || filters.region || filters.gender || filters.age);
   return (
-    <form method="get" className="flex flex-wrap items-end gap-4">
+    <FilterBar resetHref="/admin/contributeurs" active={active}>
       <div className="w-full md:w-48">
         <SelectField
           name="language"
@@ -94,17 +95,7 @@ function FilterForm({ filters, languages }: { filters: Filters; languages: { cod
           options={[{ value: "", label: "Tous les âges" }, ...optionsOf(ageRangeLabels)]}
         />
       </div>
-      <div className="flex gap-3">
-        <Button type="submit" variant="secondary">
-          Filtrer
-        </Button>
-        {active ? (
-          <Link href="/admin/contributeurs" className={buttonClasses({ variant: "secondary" })}>
-            Effacer les filtres
-          </Link>
-        ) : null}
-      </div>
-    </form>
+    </FilterBar>
   );
 }
 

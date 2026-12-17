@@ -59,7 +59,7 @@ export function ChartTooltip({
           <p key={item.key} className="flex items-center gap-2 tabular-nums">
             <span
               aria-hidden="true"
-              className={`h-2.5 w-2.5 rounded-pill border ${item.swatch}`}
+              className={`h-3 w-3 rounded-pill border ${item.swatch}`}
             />
             {item.label} : {formatHours(Number(entry.value ?? 0))}
           </p>

@@ -55,7 +55,7 @@ function hrefFor(view: View, status: RedemptionStatus = "en_attente", page = 1):
 }
 
 const linkClasses =
-  "font-semibold text-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+  "inline-flex min-h-control items-center font-semibold text-text underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 function points(value: number): string {
   return `${counts.format(value)} ${value > 1 ? "points" : "point"}`;

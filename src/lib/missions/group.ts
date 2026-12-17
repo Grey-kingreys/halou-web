@@ -112,8 +112,10 @@ export function missionWithPrompt(missions: Mission[], promptId: unknown): Missi
 /**
  * True when the mission can be offered in one more language: its picture is
  * copied, and the same theme and French text keep the new language in it.
+ * An archived mission is over: nothing is added to it.
  */
 export function canAddLanguages(mission: Mission): boolean {
+  if (mission.status === "archived") return false;
   const hasPicture = mission.kind !== "decrire_image" || mission.imageUrl !== null;
   return hasPicture && Boolean(mission.prompts[0].textFr?.trim()) && isCreatableTheme(mission.theme);
 }

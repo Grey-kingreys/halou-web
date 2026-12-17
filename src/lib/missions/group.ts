@@ -1,4 +1,5 @@
 import type { components } from "@/lib/api/schema";
+import { isCreatableTheme } from "./themes";
 
 type Schemas = components["schemas"];
 export type Prompt = Schemas["PromptOut"];
@@ -29,8 +30,8 @@ const statusOfPrompt: Record<PromptStatus, Exclude<MissionStatus, "partial">> = 
 };
 
 /**
- * A mission as the administrators see it: one picture and one spoken
- * instruction per language. The API stores one instruction per language,
+ * A mission as the administrators see it: one picture, offered in several
+ * languages. The API stores one instruction per language,
  * so the instructions that share the same kind, theme and French text are
  * shown together as one mission.
  */
@@ -100,21 +101,45 @@ export function groupMissions(prompts: Prompt[], languages: MissionLanguage[]): 
   });
 }
 
-/** Languages that have their spoken instruction, and those that still miss it. */
-export function audioCoverage(mission: Mission, languages: MissionLanguage[]) {
-  const done: MissionLanguage[] = [];
-  const missing: MissionLanguage[] = [];
-  for (const language of languages) {
-    (mission.byLanguage.get(language.code)?.audioUrl ? done : missing).push(language);
-  }
-  return { done, missing };
+/**
+ * Finds a mission from the id of any of its instructions: the first one, which
+ * gives the address of the page, changes when a language is added before it.
+ */
+export function missionWithPrompt(missions: Mission[], promptId: unknown): Mission | undefined {
+  return missions.find((mission) => mission.prompts.some((prompt) => prompt.id === promptId));
 }
 
-/** Why an instruction cannot be published yet, in the user's words, or null. */
+/**
+ * True when the mission can be offered in one more language: its picture is
+ * copied, and the same theme and French text keep the new language in it.
+ */
+export function canAddLanguages(mission: Mission): boolean {
+  const hasPicture = mission.kind !== "decrire_image" || mission.imageUrl !== null;
+  return hasPicture && Boolean(mission.prompts[0].textFr?.trim()) && isCreatableTheme(mission.theme);
+}
+
+/** Languages in which the mission has all it needs to be published, and the others. */
+export function languageCoverage(mission: Mission, languages: MissionLanguage[]) {
+  const ready: MissionLanguage[] = [];
+  const missing: MissionLanguage[] = [];
+  for (const language of languages) {
+    const prompt = mission.byLanguage.get(language.code);
+    (prompt && !publishBlocker(prompt) ? ready : missing).push(language);
+  }
+  return { ready, missing };
+}
+
+/**
+ * Why an instruction cannot be published yet, in the user's words, or null.
+ * No sound is needed: the instruction said aloud is a voice guide of the
+ * language. Without a picture, there must be a text to say.
+ */
 export function publishBlocker(prompt: Prompt, { texts = true } = {}): string | null {
-  if (!prompt.audioUrl) return "la consigne audio manque";
-  if (prompt.kind === "decrire_image" && !prompt.imageUrl) return "l’image manque";
-  if (texts && prompt.kind === "decrire_image") {
+  if (prompt.kind !== "decrire_image") {
+    return prompt.textNative?.trim() || prompt.textFr?.trim() ? null : "la phrase en français manque";
+  }
+  if (!prompt.imageUrl) return "l’image manque";
+  if (texts) {
     if (!prompt.wordFr && !prompt.sentenceFr) return "le mot et la phrase en français manquent";
     if (!prompt.wordFr) return "le mot en français manque";
     if (!prompt.sentenceFr) return "la phrase en français manque";

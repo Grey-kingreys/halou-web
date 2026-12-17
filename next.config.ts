@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   output: "standalone",
   experimental: {
     agentFeedback: true,
-    // Missions are sent with an image and several audio files in one form.
+    // Forms carry an image or an audio file, far above the default limit (1 MB).
     serverActions: { bodySizeLimit: FORM_BODY_LIMIT },
     // The proxy buffers request bodies: without this its default (10 MB) cuts the forms.
     proxyClientMaxBodySize: FORM_BODY_LIMIT,

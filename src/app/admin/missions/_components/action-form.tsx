@@ -70,7 +70,8 @@ type ActionFormProps = {
   missionId: string;
   submitLabel: string;
   pendingLabel: string;
-  children: ReactNode;
+  /** Fields of the form; none when the button alone says it all. */
+  children?: ReactNode;
   /** Extra values sent with the form. */
   hidden?: Record<string, string>;
 };

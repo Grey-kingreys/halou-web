@@ -1,5 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { env } from "@/config/env";
 import { authedApi, type ApiClient } from "@/lib/api/client";
 import { AUDIO_FORMATS_LABEL, IMAGE_FORMATS_LABEL, MAX_FILE_MB } from "@/config/media";
 import type { MediaKind } from "./files";
@@ -43,12 +44,11 @@ function messageForFile(status: number, kind: MediaKind): string {
 /** Message for a refused publication, from the list of missing fields sent by the API. */
 function messageForMissing(missing: string[]): string | null {
   const word = missing.includes("wordFr");
-  const sentence = missing.includes("sentenceFr");
+  const sentence = missing.includes("sentenceFr") || missing.includes("textFr");
   if (word && sentence) return "Ajoutez le mot et la phrase en français avant de publier.";
   if (word) return "Ajoutez le mot en français avant de publier.";
   if (sentence) return "Ajoutez la phrase en français avant de publier.";
   if (missing.includes("nameAudio")) return "Ajoutez l’audio du nom de la langue avant de l’activer.";
-  if (missing.includes("audioUrl")) return "Ajoutez la consigne audio avant de publier.";
   if (missing.includes("imageUrl")) return "Ajoutez l’image avant de publier.";
   return null;
 }
@@ -108,14 +108,16 @@ export function sendImage(promptId: string, file: File) {
   );
 }
 
-export function sendAudio(promptId: string, file: File) {
-  return runWrite<Prompt>(
-    (api) =>
-      api.PUT("/api/v1/admin/prompts/{prompt_id}/audio", {
-        params: { path: { prompt_id: promptId } },
-        body: { file: "" },
-        bodySerializer: () => fileForm(file),
-      }),
-    "audio",
-  );
+/** Gives an instruction the picture another one already has (address given by the API). */
+export async function copyImage(promptId: string, imageUrl: string): Promise<WriteOutcome<Prompt>> {
+  let file: File;
+  try {
+    const response = await fetch(new URL(imageUrl, env.API_BASE_URL));
+    if (!response.ok) return { ok: false, message: messageForStatus(500) };
+    const picture = await response.blob();
+    file = new File([picture], "image", { type: picture.type });
+  } catch {
+    return { ok: false, message: NETWORK_MESSAGE };
+  }
+  return sendImage(promptId, file);
 }

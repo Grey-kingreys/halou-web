@@ -4,14 +4,14 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { fileProblem, hasFile } from "@/lib/missions/files";
 import { loadLanguages, loadMissions } from "@/lib/missions/data";
-import { publishBlocker, type Mission } from "@/lib/missions/group";
+import { canAddLanguages, missionWithPrompt, publishBlocker, type Mission } from "@/lib/missions/group";
 import {
   failure,
   success,
   type ActionState,
 } from "@/lib/missions/state";
 import { isCreatableTheme } from "@/lib/missions/themes";
-import { runWrite, sendAudio, sendImage } from "@/lib/missions/write";
+import { copyImage, runWrite, sendImage } from "@/lib/missions/write";
 
 const MAX_QUOTA = 100000;
 const MAX_TEXT = 500;
@@ -38,7 +38,7 @@ type Found =
 async function findMission(missionId: FormDataEntryValue | null): Promise<Found> {
   const result = await loadMissions();
   if (!result.ok) return { kind: "unavailable" };
-  const mission = result.data.missions.find((candidate) => candidate.id === missionId);
+  const mission = missionWithPrompt(result.data.missions, missionId);
   if (!mission) return { kind: "missing" };
   const languageNames = new Map(result.data.languages.map((language) => [language.code, language.name]));
   return { kind: "found", mission, languageNames };
@@ -50,7 +50,13 @@ function notFound(found: Exclude<Found, { kind: "found" }>): ActionState {
   return failure(found.kind === "missing" ? GONE_MESSAGE : UNAVAILABLE_MESSAGE);
 }
 
-/** Creates a draft mission: one instruction per language, with the shared image. */
+function deletePrompt(id: string) {
+  return runWrite((api) =>
+    api.DELETE("/api/v1/admin/prompts/{prompt_id}", { params: { path: { prompt_id: id } } }),
+  );
+}
+
+/** Creates a draft mission in every language, with the shared image. */
 export async function createMission(
   _previous: ActionState,
   formData: FormData,
@@ -83,15 +89,6 @@ export async function createMission(
     return failure("Aucune langue n’est ouverte à la collecte. Ouvrez une langue avant de créer une mission.");
   }
 
-  const audios = new Map<string, File>();
-  for (const language of languages) {
-    const audio = formData.get(`audio-${language.code}`);
-    if (!hasFile(audio)) continue;
-    const problem = fileProblem(audio, "audio");
-    if (problem) fields[`audio-${language.code}`] = problem;
-    else audios.set(language.code, audio);
-  }
-
   if (Object.keys(fields).length > 0 || !hasFile(image) || quota === null || !isCreatableTheme(theme)) {
     return failure("Certaines informations sont à corriger. Regardez les messages en rouge.", fields);
   }
@@ -122,23 +119,11 @@ export async function createMission(
       problem = picture.message;
       break;
     }
-    const audio = audios.get(language.code);
-    if (audio) {
-      const voice = await sendAudio(created.data.id, audio);
-      if (!voice.ok) {
-        problem = `${language.name} : ${voice.message}`;
-        break;
-      }
-    }
   }
 
   if (problem) {
     // Nothing is kept half-built: remove what was created, the user starts again.
-    for (const id of createdIds) {
-      await runWrite((api) =>
-        api.DELETE("/api/v1/admin/prompts/{prompt_id}", { params: { path: { prompt_id: id } } }),
-      );
-    }
+    for (const id of createdIds) await deletePrompt(id);
     return failure(`La mission n’a pas été créée. ${problem}`);
   }
 
@@ -167,43 +152,45 @@ export async function replaceImage(
   return success("L’image a été remplacée.");
 }
 
-/** Replaces the spoken instruction of one language, creating it if the language was missing. */
-export async function replaceAudio(
+/** Offers a mission in one more language, as a draft (a language opened after the mission was created). */
+export async function addLanguage(
   _previous: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const audio = formData.get("audio");
-  if (!hasFile(audio)) return failure("Choisissez d’abord un fichier son ou enregistrez-vous.");
-  const problem = fileProblem(audio, "audio");
-  if (problem) return failure(problem);
-
   const found = await findMission(formData.get("missionId"));
   if (found.kind !== "found") return notFound(found);
-  const { mission } = found;
+  const { mission, languageNames } = found;
   const languageCode = String(formData.get("languageCode") ?? "");
-  let promptId = mission.byLanguage.get(languageCode)?.id;
-
-  if (!promptId) {
-    const created = await runWrite((api) =>
-      api.POST("/api/v1/admin/prompts", {
-        body: {
-          languageCode,
-          kind: mission.kind,
-          theme: isCreatableTheme(mission.theme) ? mission.theme : "vie_quotidienne",
-          wordFr: mission.wordFr,
-          sentenceFr: mission.sentenceFr,
-          textFr: mission.prompts[0].textFr,
-          targetRecordings: mission.quota,
-        },
-      }),
-    );
-    if (!created.ok) return failure(created.message);
-    promptId = created.data.id;
+  const { theme, imageUrl } = mission;
+  if (!languageNames.has(languageCode) || !canAddLanguages(mission) || !isCreatableTheme(theme)) {
+    return failure("Cette langue ne peut pas être ajoutée à la mission. Rechargez la page, puis réessayez.");
   }
-  const sent = await sendAudio(promptId, audio);
-  if (!sent.ok) return failure(sent.message);
+  if (mission.byLanguage.has(languageCode)) {
+    refreshMissions();
+    return success("Cette langue est déjà dans la mission.");
+  }
+
+  const created = await runWrite((api) =>
+    api.POST("/api/v1/admin/prompts", {
+      body: {
+        languageCode,
+        kind: mission.kind,
+        theme,
+        wordFr: mission.wordFr,
+        sentenceFr: mission.sentenceFr,
+        textFr: mission.prompts[0].textFr,
+        targetRecordings: mission.quota,
+      },
+    }),
+  );
+  if (!created.ok) return failure(created.message);
+  const picture = imageUrl ? await copyImage(created.data.id, imageUrl) : null;
+  if (picture && !picture.ok) {
+    await deletePrompt(created.data.id);
+    return failure(`La langue n’a pas été ajoutée. ${picture.message}`);
+  }
   refreshMissions();
-  return success("La consigne audio a été remplacée.");
+  return success("La langue a été ajoutée.");
 }
 
 /** Changes the number of voices wanted in each language. */

@@ -10,5 +10,5 @@ export const AUDIO_ACCEPT = "audio/*,.wav,.mp3,.m4a,.ogg,.webm,.flac,.amr,.3gp";
 export const IMAGE_FORMATS_LABEL = "JPEG, PNG ou WebP";
 export const AUDIO_FORMATS_LABEL = "WAV, MP3, M4A, OGG, WebM, FLAC, AMR ou 3GP";
 
-/** Biggest request a form may send: one image and one audio per language. */
+/** Biggest request a form may send: well above one file, so the form itself can say a file is too heavy. */
 export const FORM_BODY_LIMIT = "40mb";

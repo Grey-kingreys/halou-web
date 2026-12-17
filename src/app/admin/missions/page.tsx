@@ -14,7 +14,7 @@ import { failureMessages } from "@/lib/api/failures";
 import { kindLabels, labelOf, themeLabels } from "@/lib/labels";
 import { loadMissionRights, loadMissions } from "@/lib/missions/data";
 import {
-  audioCoverage,
+  languageCoverage,
   missionStatusLabels,
   type Mission,
   type MissionLanguage,
@@ -53,7 +53,7 @@ function MissionRow({
   mission: Mission;
   languages: MissionLanguage[];
 }) {
-  const { done, missing } = audioCoverage(mission, languages);
+  const { ready, missing } = languageCoverage(mission, languages);
   return (
     <li className="flex flex-col gap-4 border-b border-border py-4 last:border-b-0 xl:flex-row xl:items-center">
       <MissionImage src={mission.imageUrl} alt={`Image de la mission « ${mission.title} »`} size="thumb" />
@@ -68,11 +68,11 @@ function MissionRow({
           {labelOf(themeLabels, mission.theme)} · {kindLabels[mission.kind]}
         </p>
         <p className="text-hint text-text">
-          {done.length > 0
-            ? `Consigne audio : ${done.map((language) => language.name).join(", ")}.`
-            : "Aucune consigne audio pour l’instant."}
-          {missing.length > 0 && done.length > 0
-            ? ` Manque : ${missing.map((language) => language.name).join(", ")}.`
+          {ready.length > 0
+            ? `Langues prêtes : ${ready.map((language) => language.name).join(", ")}.`
+            : "Aucune langue prête pour l’instant."}
+          {missing.length > 0 && ready.length > 0
+            ? ` Pas encore prêtes : ${missing.map((language) => language.name).join(", ")}.`
             : null}
         </p>
       </div>
@@ -175,7 +175,7 @@ async function MissionList({ searchParams }: { searchParams: SearchParams }) {
     return rights.canWrite ? (
       <EmptyState
         title="Aucune mission"
-        description="Une mission, c’est une image que les contributeurs décrivent à voix haute, avec la consigne dite dans chaque langue. Créez la première."
+        description="Une mission, c’est une image que les contributeurs décrivent à voix haute, dans leur langue. Créez la première."
         actions={
           <Link href="/admin/missions/new" className={buttonClasses({ size: "lg" })}>
             Créer une mission
@@ -245,7 +245,7 @@ export default function MissionsPage({ searchParams }: { searchParams: SearchPar
     <main className="flex flex-col gap-8 p-page">
       <PageHeader
         title="Missions"
-        description="Les images que les contributeurs décrivent à voix haute, avec la consigne dite dans chaque langue, le nombre de voix validées et celui qui est souhaité."
+        description="Les images que les contributeurs décrivent à voix haute, avec le nombre de voix validées et celui qui est souhaité."
         actions={
           <Suspense fallback={null}>
             <MissionActions />

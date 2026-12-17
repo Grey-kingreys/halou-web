@@ -4,20 +4,21 @@ import Link from "next/link";
 import { buttonClasses } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SelectField, TextField } from "@/components/ui/field";
-import { AUDIO_FORMATS_LABEL, IMAGE_FORMATS_LABEL, MAX_FILE_MB } from "@/config/media";
-import type { MissionLanguage } from "@/lib/missions/group";
+import { IMAGE_FORMATS_LABEL, MAX_FILE_MB } from "@/config/media";
 import { themeOptions } from "@/lib/missions/themes";
 import { createMission } from "../actions";
 import { FormMessage, SubmitButton, useKeepingForm } from "./action-form";
+import { InstructionNote } from "./instruction-note";
 import { MediaFileField } from "./media-file-field";
 
-/** Form that creates a draft mission with its picture and spoken instructions. */
-export function NewMissionForm({ languages }: { languages: MissionLanguage[] }) {
+/** Form that creates a draft mission with its picture, in every language. */
+export function NewMissionForm() {
   const { state, pending, onSubmit } = useKeepingForm(createMission);
   const fields = state.fields ?? {};
 
   return (
     <form onSubmit={onSubmit} className="flex max-w-form flex-col gap-8">
+      <InstructionNote />
       <Card className="flex flex-col gap-4">
         <h2 className="text-heading font-bold text-text">1. La mission</h2>
         <TextField
@@ -59,27 +60,6 @@ export function NewMissionForm({ languages }: { languages: MissionLanguage[] }) 
           hint={`${IMAGE_FORMATS_LABEL}, ${MAX_FILE_MB} Mo au maximum. La même image sert dans toutes les langues.`}
           error={fields.image}
         />
-      </Card>
-
-      <Card className="flex flex-col gap-6">
-        <div className="flex flex-col gap-2">
-          <h2 className="text-heading font-bold text-text">3. La consigne dite à voix haute</h2>
-          <p className="text-muted">
-            Une consigne audio par langue. Vous pouvez en laisser pour plus tard : la mission restera
-            en brouillon tant qu’elle n’est pas publiée.
-          </p>
-        </div>
-        {languages.map((language) => (
-          <MediaFileField
-            key={language.code}
-            name={`audio-${language.code}`}
-            kind="audio"
-            recordable
-            label={`Consigne audio en ${language.name}`}
-            hint={`${AUDIO_FORMATS_LABEL}, ${MAX_FILE_MB} Mo au maximum.`}
-            error={fields[`audio-${language.code}`]}
-          />
-        ))}
       </Card>
 
       <FormMessage state={state} />

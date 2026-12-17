@@ -53,16 +53,21 @@ export function UserMenu({ name, role, email, theme }: UserMenuProps) {
               aria-labelledby={`${panelId}-label`}
               disabled={pending}
               onClick={() => startTransition(() => setTheme(dark ? "light" : "dark"))}
-              className={`inline-flex h-6 w-10 shrink-0 items-center rounded-pill border border-border-control px-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60 ${
-                dark ? "justify-end bg-primary" : "justify-start bg-neutral-soft"
-              }`}
+              // 48px target around the small switch track.
+              className="inline-flex h-control min-w-control shrink-0 items-center justify-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60"
             >
               <span
                 aria-hidden="true"
-                className={`h-4 w-4 rounded-pill ${
-                  dark ? "bg-on-primary" : "bg-border-control"
+                className={`inline-flex h-6 w-10 items-center rounded-pill border border-border-control px-1 transition-colors ${
+                  dark ? "justify-end bg-primary" : "justify-start bg-neutral-soft"
                 }`}
-              />
+              >
+                <span
+                  className={`h-4 w-4 rounded-pill ${
+                    dark ? "bg-on-primary" : "bg-border-control"
+                  }`}
+                />
+              </span>
             </button>
           </div>
           <div className="flex flex-col gap-3 border-t border-border pt-3">

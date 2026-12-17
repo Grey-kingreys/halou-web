@@ -82,7 +82,7 @@ function LanguageRow({
             controls
             src={prompt.audioUrl}
             aria-label={`Écouter la consigne en ${language.name}`}
-            className="w-full max-w-form"
+            className="min-h-control w-full max-w-form"
           />
         </div>
       ) : null}

@@ -7,8 +7,9 @@
  * The back-office type scale is compact but airy: body 14px, small text 13px, page title 22px, icons 16px (menu and buttons).
  *
  * Touch heights (--kk-touch-*) are the exception: they are the same on every
- * screen so that buttons and fields look alike everywhere
- * (sm 32px, md 40px, lg 48px).
+ * screen so that buttons and fields look alike everywhere. Every target is at
+ * least 48px high (sm, md and lg alike): sm and lg differ by their padding and
+ * text size only.
  *
  * Screen classes (viewport width):
  *   phone        below 768px
@@ -19,8 +20,8 @@
 
 /* Same on every screen. */
 :root {
-  --kk-touch-compact: 2rem;
-  --kk-touch-min: 2.5rem;
+  --kk-touch-compact: 3rem;
+  --kk-touch-min: 3rem;
   --kk-touch-large: 3rem;
   --kk-size-login: 25rem;
   --kk-size-icon: 1rem;

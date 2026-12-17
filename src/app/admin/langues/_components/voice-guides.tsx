@@ -65,12 +65,12 @@ export function VoiceGuides({ code, items, canManage }: { code: string; items: G
               preload="none"
               src={item.audioUrl}
               aria-label={`Écouter le guide : ${item.says}`}
-              className="w-full max-w-form"
+              className="min-h-control w-full max-w-form"
             />
           ) : null}
           {canManage ? (
             <details>
-              <summary className="cursor-pointer text-hint font-semibold text-brand underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+              <summary className="min-h-control cursor-pointer py-3 text-hint font-semibold text-brand underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
                 {item.audioUrl ? "Remplacer ou supprimer" : "Ajouter l’audio"}
               </summary>
               <div className="mt-4 flex flex-col gap-4">

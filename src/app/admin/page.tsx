@@ -50,7 +50,7 @@ function toRows(rows: BreakdownRow[], labels: Record<string, string>): Row[] {
 function DetailTable({ firstColumn, rows }: { firstColumn: string; rows: Row[] }) {
   return (
     <details>
-      <summary className="cursor-pointer text-hint font-semibold text-brand underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+      <summary className="min-h-control cursor-pointer py-3 text-hint font-semibold text-brand underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
         Voir le détail en tableau
       </summary>
       <div className="mt-4 overflow-x-auto">
@@ -96,7 +96,8 @@ function SeeMissions() {
 
 function ChartCard({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Card className="flex flex-col gap-4">
+    // min-w-0: an open detail table scrolls inside the card instead of widening the page.
+    <Card className="flex min-w-0 flex-col gap-4">
       <h2 className="text-heading font-bold text-text">{title}</h2>
       {children}
     </Card>

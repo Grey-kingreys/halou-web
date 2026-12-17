@@ -151,7 +151,7 @@ export function MediaFileField({
         <MissionImage src={previewUrl} alt="Aperçu de l’image choisie" size="full" />
       ) : null}
       {previewUrl && kind === "audio" ? (
-        <audio controls src={previewUrl} aria-label={previewLabel} className="w-full max-w-form" />
+        <audio controls src={previewUrl} aria-label={previewLabel} className="min-h-control w-full max-w-form" />
       ) : null}
     </div>
   );

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { FilterBar } from "@/components/admin/filter-bar";
 import { LoadFailure } from "@/components/admin/load-failure";
 import { Pager } from "@/components/admin/pager";
 import { PermissionGate } from "@/components/admin/permission-gate";
-import { Button, buttonClasses } from "@/components/ui/button";
+import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SelectField, TextField } from "@/components/ui/field";
 import { PageHeader } from "@/components/ui/page-header";
@@ -46,10 +47,11 @@ function hrefFor(filters: Filters, page: number): string {
 }
 
 function FilterForm({ filters }: { filters: Filters }) {
-  const active = filters.actor || filters.module || filters.level || filters.period;
+  const active = Boolean(filters.actor || filters.module || filters.level || filters.period);
   return (
-    <form method="get" className="flex flex-wrap items-end gap-4">
-      <div className="w-full md:w-56">
+    <FilterBar resetHref="/admin/journal" active={active}>
+      {/* Widths chosen so that the fields and both buttons share one line from 1440px. */}
+      <div className="w-full md:w-48">
         <TextField name="actor" label="Personne" defaultValue={filters.actor} autoComplete="off" />
       </div>
       <div className="w-full md:w-56">
@@ -68,7 +70,7 @@ function FilterForm({ filters }: { filters: Filters }) {
           options={[{ value: "", label: "Toutes" }, ...auditLevels]}
         />
       </div>
-      <div className="w-full md:w-56">
+      <div className="w-full md:w-48">
         <SelectField
           name="period"
           label="Période"
@@ -76,17 +78,7 @@ function FilterForm({ filters }: { filters: Filters }) {
           options={[{ value: "", label: "Depuis le début" }, ...auditPeriods.map((p) => ({ value: p.value, label: p.label }))]}
         />
       </div>
-      <div className="flex gap-3">
-        <Button type="submit" variant="secondary">
-          Filtrer
-        </Button>
-        {active ? (
-          <Link href="/admin/journal" className={buttonClasses({ variant: "secondary" })}>
-            Effacer les filtres
-          </Link>
-        ) : null}
-      </div>
-    </form>
+    </FilterBar>
   );
 }
 

@@ -22,20 +22,21 @@ const phoneColumns: Record<number, string> = { 2: "grid-cols-2", 3: "grid-cols-3
 export function Tabs({ label, items }: { label: string; items: TabItem[] }) {
   return (
     <nav aria-label={label} className="border-b border-border">
-      <ul className={`grid ${phoneColumns[items.length] ?? "grid-cols-3"} sm:flex sm:gap-6`}>
+      {/* Equal columns up to 1024px (short labels below 768px only), one line of tabs above. */}
+      <ul className={`grid ${phoneColumns[items.length] ?? "grid-cols-3"} lg:flex lg:gap-6`}>
         {items.map((item) => (
-          <li key={item.href} className="min-w-0 sm:shrink-0">
+          <li key={item.href} className="min-w-0 lg:shrink-0">
             <Link
               href={item.href}
               aria-current={item.active ? "page" : undefined}
-              className={`flex flex-col items-center gap-1 border-b-2 py-3 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:flex-row sm:gap-2 ${
+              className={`flex flex-col items-center gap-1 border-b-2 px-1 py-3 text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus lg:flex-row lg:gap-2 lg:px-0 lg:whitespace-nowrap ${
                 item.active ? "border-primary font-semibold text-text" : "border-transparent text-muted hover:text-text"
               }`}
             >
-              <span aria-hidden="true" className="sm:hidden">
+              <span aria-hidden="true" className="md:hidden">
                 {item.short}
               </span>
-              <span className="sr-only sm:not-sr-only">{item.label}</span>
+              <span className="sr-only md:not-sr-only">{item.label}</span>
               {item.count !== null ? (
                 <Pill tone={item.alertWhenPositive !== false && item.count > 0 ? "warning" : "neutral"}>
                   {counts.format(item.count)}

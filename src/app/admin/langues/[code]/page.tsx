@@ -90,7 +90,7 @@ async function LanguageSheet({ params, searchParams }: { params: Params; searchP
               preload="metadata"
               src={language.nameAudioUrl}
               aria-label={`Écouter le nom de la langue ${language.name}`}
-              className="w-full max-w-form"
+              className="min-h-control w-full max-w-form"
             />
           ) : (
             <p className="font-semibold text-danger">Audio du nom manquant</p>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { FilterBar } from "@/components/admin/filter-bar";
 import { LoadFailure } from "@/components/admin/load-failure";
 import { Pager } from "@/components/admin/pager";
 import { PermissionGate } from "@/components/admin/permission-gate";
@@ -135,10 +136,12 @@ function ExportBar({ filters }: { filters: DatasetFilters }) {
 }
 
 function Filters({ filters, languages }: { filters: DatasetFilters; languages: { code: string; name: string }[] }) {
-  const active = filters.language || filters.status !== "valide" || filters.from || filters.to || filters.q;
+  const active = Boolean(filters.language || filters.status !== "valide" || filters.from || filters.to || filters.q);
   return (
-    <form method="get" className="flex flex-wrap items-end gap-4">
-      <div className="w-full md:w-48">
+    <FilterBar resetHref="/admin/donnees" active={active}>
+      {/* Widths chosen so that the five fields, "Filtrer" and "Effacer les filtres" share one line
+          from 1440px; the search field takes what is left. */}
+      <div className="w-full md:w-44">
         <SelectField
           name="langue"
           label="Langue"
@@ -152,13 +155,13 @@ function Filters({ filters, languages }: { filters: DatasetFilters; languages: {
       <div className="w-full md:w-48">
         <SelectField name="statut" label="État des voix" defaultValue={filters.status} options={voiceStatusFilters} />
       </div>
-      <div className="w-full md:w-48">
+      <div className="w-full md:w-40">
         <TextField name="du" type="date" label="Enregistrées du" defaultValue={filters.from} />
       </div>
-      <div className="w-full md:w-48">
+      <div className="w-full md:w-40">
         <TextField name="au" type="date" label="Jusqu’au" defaultValue={filters.to} />
       </div>
-      <div className="w-full md:w-64">
+      <div className="w-full md:max-w-72 md:min-w-32 md:flex-1">
         <TextField
           name="q"
           label="Recherche"
@@ -167,17 +170,7 @@ function Filters({ filters, languages }: { filters: DatasetFilters; languages: {
           autoComplete="off"
         />
       </div>
-      <div className="flex gap-3">
-        <Button type="submit" variant="secondary">
-          Filtrer
-        </Button>
-        {active ? (
-          <Link href="/admin/donnees" className={buttonClasses({ variant: "secondary" })}>
-            Effacer les filtres
-          </Link>
-        ) : null}
-      </div>
-    </form>
+    </FilterBar>
   );
 }
 

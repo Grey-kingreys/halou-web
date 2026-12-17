@@ -144,12 +144,12 @@ function FlaggedRow({
   const manual = item.flags.filter((flag) => flag.source === "signalement");
   const decided = [...item.flags].reverse().find((flag) => flag.decision);
   return (
-    <li className="flex flex-col gap-4 border-b border-border pt-5 pb-6 last:border-b-0 xl:flex-row xl:items-start">
+    <li className="flex flex-col gap-4 border-b border-border py-6 last:border-b-0 xl:flex-row xl:items-start">
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-center gap-3">
           <Link
             href={`/admin/voix/${voice.id}`}
-            className={`font-semibold text-text underline-offset-4 hover:underline ${linkClasses}`}
+            className={`inline-flex min-h-control items-center font-semibold text-text underline-offset-4 hover:underline ${linkClasses}`}
           >
             {mission?.title ?? "Mission supprimée"}
           </Link>
@@ -174,7 +174,7 @@ function FlaggedRow({
             preload="none"
             src={`/admin/voix/${voice.id}/audio`}
             aria-label={`Écouter la voix en ${languageName}`}
-            className="w-full max-w-form"
+            className="min-h-control w-full max-w-form"
           />
         ) : null}
       </div>
@@ -313,7 +313,8 @@ function SuspectsSection({ rows, languageNames }: { rows: SuspiciousContributor[
     `${counts.format(row.rejected)} (${percent.format(row.rejectionRate)})`;
   return (
     <>
-      <ul aria-label="Comptes suspects" className="flex flex-col md:hidden">
+      {/* List up to 1024px: next to the side menu, the six columns do not fit before. */}
+      <ul aria-label="Comptes suspects" className="flex flex-col lg:hidden">
         {rows.map((row) => (
           <li key={row.contributorId} className="flex flex-col gap-2 border-b border-border py-4 last:border-b-0">
             <p className="font-semibold text-text">
@@ -332,7 +333,7 @@ function SuspectsSection({ rows, languageNames }: { rows: SuspiciousContributor[
           </li>
         ))}
       </ul>
-      <div className="hidden md:block">
+      <div className="hidden lg:block">
         <Table
           caption="Comptes suspects"
           columns={["Contributeur", "Raison", "Voix", "Rejetées", "Le même jour", "Même durée"]}
@@ -371,7 +372,7 @@ function PairsSection({ rows, languageNames }: { rows: ValidatorPair[]; language
   const bToA = (row: ValidatorPair) => `${counts.format(row.votesBToA)} (${percent.format(row.shareBToA)})`;
   return (
     <>
-      <ul aria-label="Validateurs croisés" className="flex flex-col md:hidden">
+      <ul aria-label="Validateurs croisés" className="flex flex-col lg:hidden">
         {rows.map((row) => (
           <li
             key={`${row.contributorA}-${row.contributorB}`}
@@ -391,7 +392,7 @@ function PairsSection({ rows, languageNames }: { rows: ValidatorPair[]; language
           </li>
         ))}
       </ul>
-      <div className="hidden md:block">
+      <div className="hidden lg:block">
         <Table
           caption="Validateurs croisés"
           columns={["Contributeurs", "Langue", "« Oui » de A à B", "« Oui » de B à A", "Part croisée"]}

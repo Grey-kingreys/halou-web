@@ -74,16 +74,16 @@ Dans `sizes.css`, trouver la variable et modifier sa valeur dans le bloc de la c
 | `--kk-text-heading` | titres de section | `text-heading` |
 | `--kk-text-title` | titre de page | `text-title` |
 | `--kk-text-stat` | grands chiffres des statistiques | `text-stat` |
-| `--kk-touch-compact` | hauteur 32 px des petits boutons (actions de ligne) | `h-control-sm` |
-| `--kk-touch-min` | hauteur 40 px des boutons et champs | `h-control` |
-| `--kk-touch-large` | hauteur 48 px des actions principales d'un écran et de la connexion | `h-control-lg` |
+| `--kk-touch-compact` | hauteur 48 px des petits boutons (actions de ligne, texte plus petit) | `h-control-sm` |
+| `--kk-touch-min` | hauteur 48 px des boutons, champs et liens cliquables | `h-control`, `min-h-control` |
+| `--kk-touch-large` | hauteur 48 px des actions principales d'un écran et de la connexion (marges plus larges) | `h-control-lg` |
 | `--kk-space-page` | marge intérieure des pages | `p-page` |
 | `--kk-size-sidebar` | largeur de la navigation latérale | `w-sidebar` |
 | `--kk-size-content` | largeur maximale du contenu | `max-w-content` |
 | `--kk-size-form` | largeur maximale des formulaires et messages | `max-w-form` |
 | `--kk-size-login` | largeur de la carte de connexion (400 px) | `max-w-login` |
 
-Les trois hauteurs tactiles et la largeur de la carte de connexion sont identiques sur tous les écrans (bloc commun en tête de `sizes.css`). Rayons, ombres et échelle d'espacement fixe (`p-4`, `gap-6`, jusqu'à `p-20`...) ne dépendent pas de l'écran : ils sont dans `tailwind.css`.
+Toute cible (bouton, champ, lien, case à cocher avec son libellé) fait au moins 48 px de haut et de large, sur tous les écrans : les trois hauteurs tactiles ne se distinguent plus que par leurs marges et la taille du texte. Les trois hauteurs tactiles et la largeur de la carte de connexion sont identiques sur tous les écrans (bloc commun en tête de `sizes.css`). Rayons, ombres et échelle d'espacement fixe (`p-4`, `gap-6`, jusqu'à `p-20`...) ne dépendent pas de l'écran : ils sont dans `tailwind.css`.
 
 ## Classes d'écran
 

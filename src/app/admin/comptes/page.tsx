@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { FilterBar } from "@/components/admin/filter-bar";
 import { LoadFailure } from "@/components/admin/load-failure";
 import { Pager } from "@/components/admin/pager";
 import { PermissionGate } from "@/components/admin/permission-gate";
-import { Button, buttonClasses } from "@/components/ui/button";
+import { buttonClasses } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SelectField, TextField } from "@/components/ui/field";
@@ -57,9 +58,9 @@ function matches(account: Account, filters: Filters): boolean {
 }
 
 function FilterForm({ filters, roles }: { filters: Filters; roles: string[] }) {
-  const active = filters.q || filters.role || filters.state;
+  const active = Boolean(filters.q || filters.role || filters.state);
   return (
-    <form method="get" className="flex flex-wrap items-end gap-4">
+    <FilterBar resetHref="/admin/comptes" active={active}>
       <div className="w-full md:w-64">
         <TextField id="filter-q" name="q" label="Nom ou email" defaultValue={filters.q} autoComplete="off" />
       </div>
@@ -84,17 +85,7 @@ function FilterForm({ filters, roles }: { filters: Filters; roles: string[] }) {
           ]}
         />
       </div>
-      <div className="flex gap-3">
-        <Button type="submit" variant="secondary">
-          Filtrer
-        </Button>
-        {active ? (
-          <Link href="/admin/comptes" className={buttonClasses({ variant: "secondary" })}>
-            Effacer les filtres
-          </Link>
-        ) : null}
-      </div>
-    </form>
+    </FilterBar>
   );
 }
 
@@ -135,7 +126,7 @@ function AccountRow({ account, roles, own }: { account: Account; roles: string[]
         </p>
       ) : (
         <details>
-          <summary className="cursor-pointer text-hint font-semibold text-brand underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+          <summary className="min-h-control cursor-pointer py-3 text-hint font-semibold text-brand underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
             Modifier ce compte
           </summary>
           <div className="mt-4">
@@ -169,7 +160,7 @@ async function AccountList({ searchParams }: { searchParams: SearchParams }) {
     <div className="flex flex-col gap-8">
       <Card className="flex flex-col gap-4">
         <details>
-          <summary className="cursor-pointer text-heading font-bold text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+          <summary className="min-h-control cursor-pointer py-3 text-heading font-bold text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
             Ajouter un compte
           </summary>
           <div className="mt-6">

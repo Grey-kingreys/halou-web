@@ -44,7 +44,7 @@ export function AppMenu({ links, label, account }: AppMenuProps) {
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex h-12 items-center justify-between gap-3 border-b border-border bg-surface px-4 md:hidden">
+      <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border bg-surface px-4 md:hidden">
         <BrandLogo />
         <Button
           variant="secondary"

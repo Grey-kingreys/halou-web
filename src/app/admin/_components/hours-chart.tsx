@@ -1,8 +1,8 @@
 "use client";
 
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { axisTick, ChartEmpty, ChartLegend, ChartTooltip, series } from "./chart-parts";
-import { formatHours } from "./format";
+import { axisTick, ChartEmpty, ChartLegend, ChartTooltip, series } from "@/components/charts/chart-parts";
+import { formatHours } from "@/components/charts/format";
 
 export type HoursRow = { key: string; label: string; recorded: number; validated: number };
 

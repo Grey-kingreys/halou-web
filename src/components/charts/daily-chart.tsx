@@ -8,8 +8,11 @@ export type DayRow = { date: string; recorded: number; validated: number };
 
 const dayLabel = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", timeZone: "UTC" });
 
-/** Hours collected and validated per day, as two overlapping areas on one hour axis. */
-export function DailyChart({ rows }: { rows: DayRow[] }) {
+/**
+ * Hours collected and validated per day, as two overlapping areas on one hour axis.
+ * `small` draws a short curve, for a card that already shows the totals.
+ */
+export function DailyChart({ rows, small = false }: { rows: DayRow[]; small?: boolean }) {
   if (rows.every((row) => row.recorded === 0)) return <ChartEmpty />;
   const data = rows.map((row) => ({ ...row, label: dayLabel.format(new Date(`${row.date}T00:00:00Z`)) }));
   const recorded = rows.reduce((sum, row) => sum + row.recorded, 0);
@@ -18,9 +21,9 @@ export function DailyChart({ rows }: { rows: DayRow[] }) {
     <div className="flex flex-col gap-4">
       <ChartLegend />
       <div
-        className="h-64 w-full"
+        className={`${small ? "h-40" : "h-64"} w-full`}
         role="img"
-        aria-label={`Courbe des heures par jour sur 30 jours : ${formatHours(recorded)} collectées, ${formatHours(validated)} validées au total`}
+        aria-label={`Courbe des heures par jour sur ${rows.length} jours : ${formatHours(recorded)} collectées, ${formatHours(validated)} validées au total`}
       >
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>

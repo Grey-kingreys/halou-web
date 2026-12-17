@@ -9,13 +9,20 @@ import { Notice } from "@/components/ui/notice";
 import { PageHeader } from "@/components/ui/page-header";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { RetryButton } from "@/components/ui/retry-button";
-import { AUDIO_FORMATS_LABEL, IMAGE_FORMATS_LABEL, MAX_FILE_MB } from "@/config/media";
+import { IMAGE_FORMATS_LABEL, MAX_FILE_MB } from "@/config/media";
 import { failureMessages } from "@/lib/api/failures";
 import { kindLabels, labelOf, themeLabels } from "@/lib/labels";
 import { loadMissionRights, loadMissions } from "@/lib/missions/data";
-import { publishBlocker, type Mission, type MissionLanguage } from "@/lib/missions/group";
-import { replaceAudio, replaceImage, updateQuota, updateTexts } from "../actions";
+import {
+  canAddLanguages,
+  missionWithPrompt,
+  publishBlocker,
+  type Mission,
+  type MissionLanguage,
+} from "@/lib/missions/group";
+import { addLanguage, replaceImage, updateQuota, updateTexts } from "../actions";
 import { ActionForm } from "../_components/action-form";
+import { InstructionNote } from "../_components/instruction-note";
 import { MediaFileField } from "../_components/media-file-field";
 import { MissionImage } from "../_components/mission-image";
 import { MissionStatusBadge } from "../_components/mission-status-badge";
@@ -48,7 +55,7 @@ function LanguageRow({
   canWrite: boolean;
 }) {
   const prompt = mission.byLanguage.get(language.code);
-  const blocker = prompt ? publishBlocker(prompt) : "la consigne audio manque";
+  const blocker = prompt ? publishBlocker(prompt) : null;
   return (
     <li className="flex flex-col gap-3 border-b border-border py-4 first:pt-0 last:border-b-0 last:pb-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -56,7 +63,7 @@ function LanguageRow({
         <p className="text-hint text-muted">
           {prompt
             ? `${counts.format(prompt.validatedCount)} voix validées sur ${counts.format(prompt.targetRecordings)} souhaitées`
-            : "Pas encore de consigne dans cette langue"}
+            : "La mission n’existe pas encore dans cette langue"}
         </p>
       </div>
       {prompt ? (
@@ -67,41 +74,31 @@ function LanguageRow({
         />
       ) : null}
       {prompt?.audioUrl ? (
-        <audio
-          controls
-          src={prompt.audioUrl}
-          aria-label={`Écouter la consigne en ${language.name}`}
-          className="min-h-control w-full max-w-form"
-        />
-      ) : (
-        <p className="font-semibold text-danger">La consigne audio en {language.name} manque.</p>
-      )}
-      {blocker && prompt?.audioUrl ? (
-        <p className="text-hint text-muted">Cette langue ne peut pas être publiée : {blocker}.</p>
+        <div className="flex flex-col gap-2">
+          <p className="text-hint text-muted">
+            Cette mission a déjà sa propre consigne dans cette langue : c’est elle que les contributeurs entendent.
+          </p>
+          <audio
+            controls
+            src={prompt.audioUrl}
+            aria-label={`Écouter la consigne en ${language.name}`}
+            className="min-h-control w-full max-w-form"
+          />
+        </div>
       ) : null}
-      {canWrite ? (
-        <details className="flex flex-col gap-3">
-          <summary className="min-h-control cursor-pointer py-3 text-hint font-semibold text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-            {prompt?.audioUrl ? "Remplacer la consigne audio" : "Ajouter la consigne audio"}
-          </summary>
-          <div className="pt-3">
-            <ActionForm
-              action={replaceAudio}
-              missionId={mission.id}
-              hidden={{ languageCode: language.code }}
-              submitLabel="Enregistrer cette consigne"
-              pendingLabel="Envoi en cours…"
-            >
-              <MediaFileField
-                name="audio"
-                kind="audio"
-                recordable
-                label={`Nouvelle consigne audio en ${language.name}`}
-                hint={`${AUDIO_FORMATS_LABEL}, ${MAX_FILE_MB} Mo au maximum.`}
-              />
-            </ActionForm>
-          </div>
-        </details>
+      {blocker ? (
+        <p className="text-hint font-semibold text-danger">Cette langue ne peut pas être publiée : {blocker}.</p>
+      ) : prompt && mission.status === "partial" && prompt.status !== "Publié" ? (
+        <p className="text-hint text-muted">Pas encore publiée dans cette langue.</p>
+      ) : null}
+      {!prompt && canWrite && canAddLanguages(mission) ? (
+        <ActionForm
+          action={addLanguage}
+          missionId={mission.id}
+          hidden={{ languageCode: language.code }}
+          submitLabel={`Ajouter la mission en ${language.name}`}
+          pendingLabel="Ajout en cours…"
+        />
       ) : null}
     </li>
   );
@@ -128,7 +125,7 @@ async function MissionSheet({ params, searchParams }: { params: Params; searchPa
     );
   }
 
-  const mission = result.data.missions.find((candidate) => candidate.id === id);
+  const mission = missionWithPrompt(result.data.missions, id);
   if (!mission) {
     return (
       <Notice tone="info" title="Cette mission n’existe plus" action={<BackToMissions />}>
@@ -152,8 +149,8 @@ async function MissionSheet({ params, searchParams }: { params: Params; searchPa
       <div className="flex max-w-content flex-col gap-8">
       {created ? (
         <Notice tone="info" title="La mission est créée en brouillon">
-          Les contributeurs ne la voient pas encore. Écoutez les consignes, puis publiez-la quand tout est
-          prêt.
+          Les contributeurs ne la voient pas encore. Vérifiez l’image, le mot et la phrase, puis publiez-la
+          quand tout est prêt.
         </Notice>
       ) : null}
 
@@ -165,8 +162,8 @@ async function MissionSheet({ params, searchParams }: { params: Params; searchPa
         {rights.canPublish ? (
           <>
             <p className="max-w-prose text-muted">
-              Une mission publiée est proposée aux contributeurs sur leur téléphone, dans chaque langue qui a
-              sa consigne audio.
+              Une mission publiée est proposée aux contributeurs sur leur téléphone, dans chaque langue où elle
+              existe.
             </p>
             <PublicationControls
               missionId={mission.id}
@@ -262,7 +259,8 @@ async function MissionSheet({ params, searchParams }: { params: Params; searchPa
       </Card>
 
       <Card className="flex flex-col gap-4">
-        <h2 className="text-heading font-bold text-text">Consigne audio et avancement par langue</h2>
+        <h2 className="text-heading font-bold text-text">Avancement par langue</h2>
+        <InstructionNote />
         <ul className="flex flex-col">
           {result.data.languages.map((language) => (
             <LanguageRow key={language.code} mission={mission} language={language} canWrite={rights.canWrite} />

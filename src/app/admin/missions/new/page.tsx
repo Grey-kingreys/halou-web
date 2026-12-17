@@ -51,7 +51,7 @@ async function NewMission() {
       </Notice>
     );
   }
-  return <NewMissionForm languages={languages.data} />;
+  return <NewMissionForm />;
 }
 
 export default function NewMissionPage() {
@@ -59,7 +59,7 @@ export default function NewMissionPage() {
     <main className="flex flex-col gap-8 p-page">
       <PageHeader
         title="Créer une mission"
-        description="Une mission est une image que les contributeurs décrivent à voix haute. Ajoutez l’image, puis la consigne dite dans chaque langue."
+        description="Une mission est une image que les contributeurs décrivent à voix haute. Elle est créée dans toutes les langues ouvertes."
       />
       <Suspense fallback={<p role="status" className="text-muted">Chargement du formulaire…</p>}>
         <NewMission />

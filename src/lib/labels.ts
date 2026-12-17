@@ -25,6 +25,9 @@ export const themeLabels: Record<string, string> = {
   health: "Santé",
   home: "Maison",
   transport: "Transport",
+  visage: "Visage",
+  chaise: "Chaise",
+  riz: "Riz",
 };
 
 export const kindLabels: Record<Schemas["PromptKind"], string> = {

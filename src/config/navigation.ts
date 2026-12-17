@@ -14,9 +14,17 @@ export const adminNavigation: NavLink[] = [
   { href: "/admin/moderation", label: "Modération", icon: "moderation", permission: "moderation:read" },
   { href: "/admin/contributeurs", label: "Contributeurs", icon: "contributors", permission: "contributors:read" },
   { href: "/admin/recompenses", label: "Récompenses", icon: "rewards", permission: "rewards:manage" },
+  { href: "/admin/campagnes", label: "Campagnes", icon: "campaigns", permission: "campaigns:manage" },
   { href: "/admin/langues", label: "Langues", icon: "languages", permission: "dashboard:read" },
   { href: "/admin/donnees", label: "Données", icon: "export", permission: "dataset:export" },
   { href: "/admin/comptes", label: "Comptes", icon: "accounts", permission: "users:manage" },
   { href: "/admin/roles", label: "Rôles", icon: "roles", permission: "users:manage" },
   { href: "/admin/journal", label: "Journal", icon: "journal", permission: "audit:read" },
+];
+
+/** Entries of the collaborator space (labs, NGOs, operators). */
+export const collaboratorNavigation: NavLink[] = [
+  { href: "/collaborator", label: "Mes campagnes", icon: "campaigns", exact: true, permission: "campaigns:own" },
+  { href: "/collaborator/nouvelle", label: "Nouvelle campagne", icon: "missions", permission: "campaigns:own" },
+  { href: "/collaborator/echantillons", label: "Échantillons", icon: "voices", permission: "samples:listen" },
 ];
